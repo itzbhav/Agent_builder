@@ -1,0 +1,264 @@
+[
+  {
+    "name": "create_customers",
+    "description": "Create a new customer account in Razorpay with personal details. Returns the created customer object with unique customer ID for future transactions.",
+    "action": "Creates new customer record",
+    "expected_output": "Customer object with customer_id, name, email, contact, created_at timestamp",
+    "parameters": {
+      "name": "string - Customer's full name",
+      "email": "string - Customer's email address", 
+      "contact": "string - Customer's phone number with country code"
+    }
+  },
+  {
+    "name": "get_customers", 
+    "description": "Retrieve complete customer profile and transaction history by customer ID. Returns customer details including payment history and preferences.",
+    "action": "Fetches existing customer data",
+    "expected_output": "Customer profile with personal details, creation date, and associated payment methods",
+    "parameters": {
+      "customer_id": "string - Unique Razorpay customer identifier (e.g., cust_RB7f9dt779CF8x)"
+    }
+  },
+  {
+    "name": "update_customers",
+    "description": "Modify existing customer information such as name, email, or contact details. Returns the updated customer object with new information.",
+    "action": "Updates customer profile data", 
+    "expected_output": "Updated customer object with modified fields and last_updated timestamp",
+    "parameters": {
+      "customer_id": "string - Customer ID to update",
+      "name": "string - New customer name (optional)",
+      "email": "string - New email address (optional)"
+    }
+  },
+  {
+    "name": "create_orders",
+    "description": "Create a new payment order for a specific amount and currency. Generates an order ID that customers can use to complete payments.",
+    "action": "Creates payment order for checkout",
+    "expected_output": "Order object with order_id, amount, currency, status, and payment gateway URLs",
+    "parameters": {
+      "amount": "number - Payment amount in smallest currency unit (paise for INR)",
+      "currency": "string - Currency code (INR, USD, etc.)",
+      "receipt": "string - Your internal receipt/reference number"
+    }
+  },
+  {
+    "name": "get_orders",
+    "description": "Retrieve order details including payment status, attempts, and transaction information. Shows complete order lifecycle data.",
+    "action": "Fetches order status and details",
+    "expected_output": "Order object with status, amount, payment attempts, customer details, and timestamps",
+    "parameters": {
+      "order_id": "string - Unique Razorpay order identifier (e.g., order_R76yQ5ldhSqVn1)"
+    }
+  },
+  {
+    "name": "get_payments",
+    "description": "Get detailed payment transaction information including gateway response, fees, and settlement details for a specific payment.",
+    "action": "Retrieves payment transaction data",
+    "expected_output": "Payment object with transaction details, gateway info, fees, status, and customer data",
+    "parameters": {
+      "payment_id": "string - Unique Razorpay payment identifier (e.g., pay_R772aPWBCDVgK0)"
+    }
+  },
+  {
+    "name": "list_payments",
+    "description": "Retrieve all payments in the account with filtering options. Returns paginated list of payment transactions.",
+    "action": "Lists all payment transactions",
+    "expected_output": "Array of payment objects with transaction details, pagination info, and total count",
+    "parameters": {}
+  },
+  {
+    "name": "create_capture",
+    "description": "Capture an authorized payment to transfer funds from customer to merchant. Completes the payment process for authorized transactions.",
+    "action": "Captures authorized payment amount",
+    "expected_output": "Captured payment object with settlement details and confirmation status",
+    "parameters": {
+      "payment_id": "string - Payment ID to capture",
+      "amount": "number - Amount to capture (can be less than authorized amount)"
+    }
+  },
+  {
+    "name": "create_refund",
+    "description": "Process full or partial refund for a captured payment. Initiates refund process and returns refund tracking details.",
+    "action": "Processes payment refund",
+    "expected_output": "Refund object with refund_id, amount, status, and processing timeline",
+    "parameters": {
+      "payment_id": "string - Payment ID to refund",
+      "amount": "number - Refund amount (optional - defaults to full amount)"
+    }
+  },
+  {
+    "name": "get_refunds",
+    "description": "Get refund status and processing details including timeline, fees, and completion status for a specific refund request.",
+    "action": "Retrieves refund status and details",
+    "expected_output": "Refund object with processing status, timeline, fees, and completion details",
+    "parameters": {
+      "refund_id": "string - Unique Razorpay refund identifier"
+    }
+  },
+  {
+    "name": "create_invoices",
+    "description": "Generate invoice with line items and send to customer via email/SMS. Creates trackable invoice with payment options.",
+    "action": "Creates and sends customer invoice",
+    "expected_output": "Invoice object with invoice_id, payment link, status, and delivery confirmation",
+    "parameters": {
+      "type": "string - Invoice type (invoice/ecod)",
+      "amount": "number - Invoice amount in paise", 
+      "currency": "string - Currency code",
+      "description": "string - Invoice description for customer"
+    }
+  },
+  {
+    "name": "get_invoices",
+    "description": "Retrieve invoice details including payment status, customer interactions, and payment history for tracking and reconciliation.",
+    "action": "Fetches invoice status and payment data",
+    "expected_output": "Invoice object with payment status, customer details, line items, and interaction history",
+    "parameters": {
+      "invoice_id": "string - Unique Razorpay invoice identifier"
+    }
+  },
+  {
+    "name": "create_cancel",
+    "description": "Cancel pending invoices and stop payment collection. Prevents further payment attempts on the invoice.",
+    "action": "Cancels pending invoice",
+    "expected_output": "Cancelled invoice object with cancellation timestamp and reason",
+    "parameters": {
+      "invoice_id": "string - Invoice ID to cancel"
+    }
+  },
+  {
+    "name": "create_payment_links",
+    "description": "Generate shareable payment links for easy customer payments. Creates customizable payment page with your branding.",
+    "action": "Creates shareable payment link",
+    "expected_output": "Payment link object with shareable URL, customization options, and tracking details",
+    "parameters": {
+      "amount": "number - Payment amount in paise",
+      "currency": "string - Currency code",
+      "description": "string - Payment description for customer"
+    }
+  },
+  {
+    "name": "get_payment_links",
+    "description": "Retrieve payment link performance data including clicks, conversions, and payment status for analytics and optimization.",
+    "action": "Fetches payment link analytics and status",
+    "expected_output": "Payment link object with usage statistics, payment history, and performance metrics",
+    "parameters": {
+      "payment_link_id": "string - Unique payment link identifier"
+    }
+  },
+  {
+    "name": "create_plans", 
+    "description": "Create subscription plans with billing cycles, pricing tiers, and terms. Sets up recurring billing structure for subscriptions.",
+    "action": "Creates subscription billing plan",
+    "expected_output": "Plan object with plan_id, billing cycle, pricing, and terms configuration",
+    "parameters": {
+      "period": "string - Billing period (monthly/yearly)",
+      "interval": "number - Billing interval (1 for every period)",
+      "item": "object - Plan details with amount and currency"
+    }
+  },
+  {
+    "name": "get_plans",
+    "description": "Retrieve subscription plan configuration including pricing, billing cycle, and active subscriber count for plan management.",
+    "action": "Fetches subscription plan details",
+    "expected_output": "Plan object with configuration, pricing, active subscriptions, and revenue data",
+    "parameters": {
+      "plan_id": "string - Unique subscription plan identifier"
+    }
+  },
+  {
+    "name": "create_subscriptions",
+    "description": "Subscribe customer to a billing plan with automatic recurring payments. Initiates subscription billing cycle.",
+    "action": "Creates customer subscription",
+    "expected_output": "Subscription object with subscription_id, billing schedule, and next payment date",
+    "parameters": {
+      "plan_id": "string - Plan to subscribe customer to",
+      "customer_id": "string - Customer to create subscription for",
+      "total_count": "number - Total number of billing cycles (optional)"
+    }
+  },
+  {
+    "name": "get_subscriptions",
+    "description": "Get subscription status, payment history, and upcoming billing information for customer account management.",
+    "action": "Retrieves subscription status and billing data",
+    "expected_output": "Subscription object with status, payment history, next billing date, and cancellation options",
+    "parameters": {
+      "subscription_id": "string - Unique subscription identifier"
+    }
+  },
+  {
+    "name": "list_settlements",
+    "description": "List all fund settlements to your bank account with dates, amounts, and processing status for reconciliation.",
+    "action": "Lists bank settlement transactions", 
+    "expected_output": "Array of settlement objects with amounts, dates, fees, and bank transfer details",
+    "parameters": {}
+  },
+  {
+    "name": "get_settlements",
+    "description": "Get detailed settlement information including breakdown of payments, fees, taxes, and net transfer amount.",
+    "action": "Retrieves specific settlement breakdown",
+    "expected_output": "Settlement object with payment breakdown, fees, taxes, and net settlement amount",
+    "parameters": {
+      "settlement_id": "string - Unique settlement identifier"
+    }
+  },
+  {
+    "name": "create_transfers",
+    "description": "Transfer funds to linked bank accounts or beneficiaries. Initiates instant or scheduled fund transfers.",
+    "action": "Transfers funds to accounts",
+    "expected_output": "Transfer object with transfer_id, status, fees, and expected completion time",
+    "parameters": {
+      "account": "string - Beneficiary account identifier",
+      "amount": "number - Transfer amount in paise", 
+      "currency": "string - Currency code"
+    }
+  },
+  {
+    "name": "get_transfers",
+    "description": "Track fund transfer status including processing stages, fees, and completion confirmation for reconciliation.",
+    "action": "Retrieves transfer status and details",
+    "expected_output": "Transfer object with processing status, fees, completion time, and bank details",
+    "parameters": {
+      "transfer_id": "string - Unique transfer identifier"
+    }
+  },
+  {
+    "name": "create_virtual_accounts",
+    "description": "Create virtual bank accounts for accepting payments with automatic reconciliation. Generates dedicated payment collection accounts.",
+    "action": "Creates virtual payment collection account",
+    "expected_output": "Virtual account object with account details, QR codes, and payment collection methods",
+    "parameters": {
+      "receivers": "object - Supported payment methods (upi, bank_account)",
+      "description": "string - Account description for identification"
+    }
+  },
+  {
+    "name": "get_virtual_accounts",
+    "description": "Retrieve virtual account details, payment collection history, and active payment methods for account management.",
+    "action": "Fetches virtual account data and payment history",
+    "expected_output": "Virtual account object with payment methods, collection history, and account status",
+    "parameters": {
+      "virtual_account_id": "string - Unique virtual account identifier"
+    }
+  },
+  {
+    "name": "create_cards",
+    "description": "Tokenize credit/debit card information for secure storage and future payments. Creates secure card tokens for recurring payments.",
+    "action": "Tokenizes card information securely",
+    "expected_output": "Card token object with masked card details and token for future payments",
+    "parameters": {
+      "number": "string - Card number",
+      "exp_month": "number - Expiry month (1-12)",
+      "exp_year": "number - Expiry year (YYYY)",
+      "cvc": "string - Card security code"
+    }
+  },
+  {
+    "name": "get_cards",
+    "description": "Retrieve tokenized card information and usage history for customer payment management and security monitoring.",
+    "action": "Fetches saved card details and usage",
+    "expected_output": "Card object with masked details, expiry info, usage history, and security status", 
+    "parameters": {
+      "card_id": "string - Unique card token identifier"
+    }
+  }
+]

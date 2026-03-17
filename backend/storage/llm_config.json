@@ -1,0 +1,78 @@
+{
+  "providers": [
+    {
+      "provider": "openai",
+      "config_name": "OpenAI0000",
+      "enabled": true,
+      "api_key": "",
+      "base_url": "https://api.openai.com/v1",
+      "default_model": "gpt-4",
+      "timeout": 30,
+      "max_retries": 3,
+      "custom_headers": {},
+      "default_temperature": 0.7,
+      "default_top_p": 1.0,
+      "frequency_penalty": 0.0,
+      "presence_penalty": 0.0
+    },
+    {
+      "provider": "anthropic",
+      "config_name": "Anthropic",
+      "enabled": true,
+      "api_key": "",
+      "base_url": "https://api.anthropic.com/v1",
+      "default_model": "claude-sonnet-4-0",
+      "timeout": 30,
+      "max_retries": 3,
+      "custom_headers": {},
+      "default_temperature": 0.7,
+      "default_max_tokens": 1024,
+      "claude_version": "claude-3"
+    },
+    {
+      "provider": "azure_openai",
+      "config_name": "Azure OpenAI Default",
+      "enabled": false,
+      "timeout": 30,
+      "max_retries": 3,
+      "custom_headers": {},
+      "api_version": "2024-02-15-preview"
+    },
+    {
+      "provider": "google",
+      "config_name": "Google Default",
+      "enabled": false,
+      "base_url": "https://generativelanguage.googleapis.com/v1",
+      "timeout": 30,
+      "max_retries": 3,
+      "custom_headers": {},
+      "default_temperature": 0.7,
+      "default_top_k": 40,
+      "default_top_p": 0.95,
+      "safety_settings": {}
+    },
+    {
+      "provider": "local",
+      "config_name": "Local Default",
+      "enabled": false,
+      "base_url": "http://localhost:11434",
+      "timeout": 60,
+      "max_retries": 3,
+      "custom_headers": {},
+      "model_type": "ollama",
+      "gpu_layers": 0,
+      "context_size": 2048
+    },
+    {
+      "provider": "custom",
+      "config_name": "Custom Default",
+      "enabled": false,
+      "timeout": 30,
+      "max_retries": 3,
+      "custom_headers": {},
+      "auth_type": "bearer",
+      "request_format": {},
+      "response_format": {}
+    }
+  ]
+}

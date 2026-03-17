@@ -1,0 +1,760 @@
+{
+  "id": "SmartAgentWorkflow",
+  "name": "NotionAgentNewMinimalVersion",
+  "description": "",
+  "nodes": [
+    {
+      "id": "node-0",
+      "type": "smart_agent",
+      "position": {
+        "x": 710,
+        "y": 410
+      },
+      "data": {
+        "label": "Smart Agent",
+        "config": {
+          "operation": "create_orders",
+          "retry_attempts": 3,
+          "timeout_seconds": 30,
+          "integration_config_name": "Rasorpay",
+          "discovered_integrations": [
+            {
+              "node_id": "node-0_2",
+              "integration_type": "razorpay_integration",
+              "available_operations": [
+                "create_customers",
+                "get_customers",
+                "update_customers",
+                "create_orders",
+                "get_orders",
+                "get_payments",
+                "list_payments",
+                "create_capture",
+                "create_refund",
+                "get_refunds",
+                "create_invoices",
+                "get_invoices",
+                "create_cancel",
+                "create_payment_links",
+                "get_payment_links",
+                "create_plans",
+                "get_plans",
+                "create_subscriptions",
+                "get_subscriptions",
+                "list_settlements",
+                "get_settlements",
+                "create_transfers",
+                "get_transfers",
+                "create_virtual_accounts",
+                "get_virtual_accounts",
+                "create_cards",
+                "get_cards"
+              ],
+              "description": "Razorpay Integration integration with 27 operations"
+            },
+            {
+              "node_id": "node-2",
+              "integration_type": "notion_integration",
+              "available_operations": [
+                "list_users",
+                "get_users",
+                "get_pages",
+                "create_pages",
+                "update_pages",
+                "list_databases",
+                "get_databases",
+                "create_databases",
+                "update_databases",
+                "query_databases",
+                "get_blocks",
+                "get_block_children",
+                "append_block_children",
+                "update_blocks",
+                "delete_blocks"
+              ],
+              "description": "Notion Integration integration with 15 operations"
+            }
+          ],
+          "available_tools": [
+            {
+              "name": "razorpay_create_customers",
+              "original_operation": "create_customers",
+              "description": "Create a new customer account in Razorpay with personal details. Returns the created customer object with unique customer ID for future transactions.",
+              "action": "Creates new customer record",
+              "parameters": {
+                "name": "string - Customer's full name",
+                "email": "string - Customer's email address",
+                "contact": "string - Customer's phone number with country code"
+              },
+              "expected_output": "Customer object with customer_id, name, email, contact, created_at timestamp",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_get_customers",
+              "original_operation": "get_customers",
+              "description": "Retrieve complete customer profile and transaction history by customer ID. Returns customer details including payment history and preferences.",
+              "action": "Fetches existing customer data",
+              "parameters": {
+                "customer_id": "string - Unique Razorpay customer identifier (e.g., cust_RB7f9dt779CF8x)"
+              },
+              "expected_output": "Customer profile with personal details, creation date, and associated payment methods",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_update_customers",
+              "original_operation": "update_customers",
+              "description": "Modify existing customer information such as name, email, or contact details. Returns the updated customer object with new information.",
+              "action": "Updates customer profile data",
+              "parameters": {
+                "customer_id": "string - Customer ID to update",
+                "name": "string - New customer name (optional)",
+                "email": "string - New email address (optional)"
+              },
+              "expected_output": "Updated customer object with modified fields and last_updated timestamp",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_create_orders",
+              "original_operation": "create_orders",
+              "description": "Create a new payment order for a specific amount and currency. Generates an order ID that customers can use to complete payments.",
+              "action": "Creates payment order for checkout",
+              "parameters": {
+                "amount": "number - Payment amount in smallest currency unit (paise for INR)",
+                "currency": "string - Currency code (INR, USD, etc.)",
+                "receipt": "string - Your internal receipt/reference number"
+              },
+              "expected_output": "Order object with order_id, amount, currency, status, and payment gateway URLs",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_get_orders",
+              "original_operation": "get_orders",
+              "description": "Retrieve order details including payment status, attempts, and transaction information. Shows complete order lifecycle data.",
+              "action": "Fetches order status and details",
+              "parameters": {
+                "order_id": "string - Unique Razorpay order identifier (e.g., order_R76yQ5ldhSqVn1)"
+              },
+              "expected_output": "Order object with status, amount, payment attempts, customer details, and timestamps",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_get_payments",
+              "original_operation": "get_payments",
+              "description": "Get detailed payment transaction information including gateway response, fees, and settlement details for a specific payment.",
+              "action": "Retrieves payment transaction data",
+              "parameters": {
+                "payment_id": "string - Unique Razorpay payment identifier (e.g., pay_R772aPWBCDVgK0)"
+              },
+              "expected_output": "Payment object with transaction details, gateway info, fees, status, and customer data",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_list_payments",
+              "original_operation": "list_payments",
+              "description": "Retrieve all payments in the account with filtering options. Returns paginated list of payment transactions.",
+              "action": "Lists all payment transactions",
+              "parameters": {},
+              "expected_output": "Array of payment objects with transaction details, pagination info, and total count",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_create_capture",
+              "original_operation": "create_capture",
+              "description": "Capture an authorized payment to transfer funds from customer to merchant. Completes the payment process for authorized transactions.",
+              "action": "Captures authorized payment amount",
+              "parameters": {
+                "payment_id": "string - Payment ID to capture",
+                "amount": "number - Amount to capture (can be less than authorized amount)"
+              },
+              "expected_output": "Captured payment object with settlement details and confirmation status",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_create_refund",
+              "original_operation": "create_refund",
+              "description": "Process full or partial refund for a captured payment. Initiates refund process and returns refund tracking details.",
+              "action": "Processes payment refund",
+              "parameters": {
+                "payment_id": "string - Payment ID to refund",
+                "amount": "number - Refund amount (optional - defaults to full amount)"
+              },
+              "expected_output": "Refund object with refund_id, amount, status, and processing timeline",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_get_refunds",
+              "original_operation": "get_refunds",
+              "description": "Get refund status and processing details including timeline, fees, and completion status for a specific refund request.",
+              "action": "Retrieves refund status and details",
+              "parameters": {
+                "refund_id": "string - Unique Razorpay refund identifier"
+              },
+              "expected_output": "Refund object with processing status, timeline, fees, and completion details",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_create_invoices",
+              "original_operation": "create_invoices",
+              "description": "Generate invoice with line items and send to customer via email/SMS. Creates trackable invoice with payment options.",
+              "action": "Creates and sends customer invoice",
+              "parameters": {
+                "type": "string - Invoice type (invoice/ecod)",
+                "amount": "number - Invoice amount in paise",
+                "currency": "string - Currency code",
+                "description": "string - Invoice description for customer"
+              },
+              "expected_output": "Invoice object with invoice_id, payment link, status, and delivery confirmation",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_get_invoices",
+              "original_operation": "get_invoices",
+              "description": "Retrieve invoice details including payment status, customer interactions, and payment history for tracking and reconciliation.",
+              "action": "Fetches invoice status and payment data",
+              "parameters": {
+                "invoice_id": "string - Unique Razorpay invoice identifier"
+              },
+              "expected_output": "Invoice object with payment status, customer details, line items, and interaction history",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_create_cancel",
+              "original_operation": "create_cancel",
+              "description": "Cancel pending invoices and stop payment collection. Prevents further payment attempts on the invoice.",
+              "action": "Cancels pending invoice",
+              "parameters": {
+                "invoice_id": "string - Invoice ID to cancel"
+              },
+              "expected_output": "Cancelled invoice object with cancellation timestamp and reason",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_create_payment_links",
+              "original_operation": "create_payment_links",
+              "description": "Generate shareable payment links for easy customer payments. Creates customizable payment page with your branding.",
+              "action": "Creates shareable payment link",
+              "parameters": {
+                "amount": "number - Payment amount in paise",
+                "currency": "string - Currency code",
+                "description": "string - Payment description for customer"
+              },
+              "expected_output": "Payment link object with shareable URL, customization options, and tracking details",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_get_payment_links",
+              "original_operation": "get_payment_links",
+              "description": "Retrieve payment link performance data including clicks, conversions, and payment status for analytics and optimization.",
+              "action": "Fetches payment link analytics and status",
+              "parameters": {
+                "payment_link_id": "string - Unique payment link identifier"
+              },
+              "expected_output": "Payment link object with usage statistics, payment history, and performance metrics",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_create_plans",
+              "original_operation": "create_plans",
+              "description": "Create subscription plans with billing cycles, pricing tiers, and terms. Sets up recurring billing structure for subscriptions.",
+              "action": "Creates subscription billing plan",
+              "parameters": {
+                "period": "string - Billing period (monthly/yearly)",
+                "interval": "number - Billing interval (1 for every period)",
+                "item": "object - Plan details with amount and currency"
+              },
+              "expected_output": "Plan object with plan_id, billing cycle, pricing, and terms configuration",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_get_plans",
+              "original_operation": "get_plans",
+              "description": "Retrieve subscription plan configuration including pricing, billing cycle, and active subscriber count for plan management.",
+              "action": "Fetches subscription plan details",
+              "parameters": {
+                "plan_id": "string - Unique subscription plan identifier"
+              },
+              "expected_output": "Plan object with configuration, pricing, active subscriptions, and revenue data",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_create_subscriptions",
+              "original_operation": "create_subscriptions",
+              "description": "Subscribe customer to a billing plan with automatic recurring payments. Initiates subscription billing cycle.",
+              "action": "Creates customer subscription",
+              "parameters": {
+                "plan_id": "string - Plan to subscribe customer to",
+                "customer_id": "string - Customer to create subscription for",
+                "total_count": "number - Total number of billing cycles (optional)"
+              },
+              "expected_output": "Subscription object with subscription_id, billing schedule, and next payment date",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_get_subscriptions",
+              "original_operation": "get_subscriptions",
+              "description": "Get subscription status, payment history, and upcoming billing information for customer account management.",
+              "action": "Retrieves subscription status and billing data",
+              "parameters": {
+                "subscription_id": "string - Unique subscription identifier"
+              },
+              "expected_output": "Subscription object with status, payment history, next billing date, and cancellation options",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_list_settlements",
+              "original_operation": "list_settlements",
+              "description": "List all fund settlements to your bank account with dates, amounts, and processing status for reconciliation.",
+              "action": "Lists bank settlement transactions",
+              "parameters": {},
+              "expected_output": "Array of settlement objects with amounts, dates, fees, and bank transfer details",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_get_settlements",
+              "original_operation": "get_settlements",
+              "description": "Get detailed settlement information including breakdown of payments, fees, taxes, and net transfer amount.",
+              "action": "Retrieves specific settlement breakdown",
+              "parameters": {
+                "settlement_id": "string - Unique settlement identifier"
+              },
+              "expected_output": "Settlement object with payment breakdown, fees, taxes, and net settlement amount",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_create_transfers",
+              "original_operation": "create_transfers",
+              "description": "Transfer funds to linked bank accounts or beneficiaries. Initiates instant or scheduled fund transfers.",
+              "action": "Transfers funds to accounts",
+              "parameters": {
+                "account": "string - Beneficiary account identifier",
+                "amount": "number - Transfer amount in paise",
+                "currency": "string - Currency code"
+              },
+              "expected_output": "Transfer object with transfer_id, status, fees, and expected completion time",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_get_transfers",
+              "original_operation": "get_transfers",
+              "description": "Track fund transfer status including processing stages, fees, and completion confirmation for reconciliation.",
+              "action": "Retrieves transfer status and details",
+              "parameters": {
+                "transfer_id": "string - Unique transfer identifier"
+              },
+              "expected_output": "Transfer object with processing status, fees, completion time, and bank details",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_create_virtual_accounts",
+              "original_operation": "create_virtual_accounts",
+              "description": "Create virtual bank accounts for accepting payments with automatic reconciliation. Generates dedicated payment collection accounts.",
+              "action": "Creates virtual payment collection account",
+              "parameters": {
+                "receivers": "object - Supported payment methods (upi, bank_account)",
+                "description": "string - Account description for identification"
+              },
+              "expected_output": "Virtual account object with account details, QR codes, and payment collection methods",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_get_virtual_accounts",
+              "original_operation": "get_virtual_accounts",
+              "description": "Retrieve virtual account details, payment collection history, and active payment methods for account management.",
+              "action": "Fetches virtual account data and payment history",
+              "parameters": {
+                "virtual_account_id": "string - Unique virtual account identifier"
+              },
+              "expected_output": "Virtual account object with payment methods, collection history, and account status",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_create_cards",
+              "original_operation": "create_cards",
+              "description": "Tokenize credit/debit card information for secure storage and future payments. Creates secure card tokens for recurring payments.",
+              "action": "Tokenizes card information securely",
+              "parameters": {
+                "number": "string - Card number",
+                "exp_month": "number - Expiry month (1-12)",
+                "exp_year": "number - Expiry year (YYYY)",
+                "cvc": "string - Card security code"
+              },
+              "expected_output": "Card token object with masked card details and token for future payments",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "razorpay_get_cards",
+              "original_operation": "get_cards",
+              "description": "Retrieve tokenized card information and usage history for customer payment management and security monitoring.",
+              "action": "Fetches saved card details and usage",
+              "parameters": {
+                "card_id": "string - Unique card token identifier"
+              },
+              "expected_output": "Card object with masked details, expiry info, usage history, and security status",
+              "integration": "razorpay_integration",
+              "integration_node_id": "node-0_2"
+            },
+            {
+              "name": "notion_list_users",
+              "original_operation": "list_users",
+              "description": "Retrieve all users in the Notion workspace including team members, guests, and bots. Returns user profiles with permissions and access levels.",
+              "action": "Lists all workspace users",
+              "parameters": {},
+              "expected_output": "Array of user objects with names, emails, avatars, user types, and workspace permissions",
+              "integration": "notion_integration",
+              "integration_node_id": "node-2"
+            },
+            {
+              "name": "notion_get_users",
+              "original_operation": "get_users",
+              "description": "Get detailed profile information for a specific user including their role, permissions, and recent activity in the workspace.",
+              "action": "Fetches specific user profile data",
+              "parameters": {
+                "user_id": "string - Unique Notion user identifier (e.g., 239d872b-594c-8154-93ad-00021ab2c466)"
+              },
+              "expected_output": "User object with full profile, permissions, workspace role, and activity timestamps",
+              "integration": "notion_integration",
+              "integration_node_id": "node-2"
+            },
+            {
+              "name": "notion_get_pages",
+              "original_operation": "get_pages",
+              "description": "Retrieve complete page content, properties, metadata, and structure. Returns page data including title, content blocks, and property values.",
+              "action": "Fetches page content and metadata",
+              "parameters": {
+                "page_id": "string - Unique Notion page identifier (e.g., 24f9d11c2d4081edbdc7c9e4e02cdaba)"
+              },
+              "expected_output": "Page object with title, properties, content structure, creation/edit timestamps, and parent relationships",
+              "integration": "notion_integration",
+              "integration_node_id": "node-2"
+            },
+            {
+              "name": "notion_create_pages",
+              "original_operation": "create_pages",
+              "description": "Create new pages with custom properties, content blocks, and parent relationships. Generates structured pages within workspace hierarchy.",
+              "action": "Creates new page with content",
+              "parameters": {
+                "parent": "object - Parent relationship: {\"page_id\": \"24f9d11c2d4081edbdc7c9e4e02cdaba\"} or {\"database_id\": \"database_id_here\"}",
+                "properties": "object - Page properties: {\"title\": {\"title\": [{\"text\": {\"content\": \"Page Title\"}}]}}"
+              },
+              "expected_output": "Created page object with page_id, URL, properties, and initial content structure",
+              "integration": "notion_integration",
+              "integration_node_id": "node-2"
+            },
+            {
+              "name": "notion_update_pages",
+              "original_operation": "update_pages",
+              "description": "Modify page properties, titles, and metadata. Updates existing page information while preserving content structure and relationships.",
+              "action": "Updates page properties and metadata",
+              "parameters": {
+                "page_id": "string - Page ID to update (e.g., 24f9d11c2d4081edbdc7c9e4e02cdaba)",
+                "properties": "object - Properties to modify: {\"title\": {\"title\": [{\"text\": {\"content\": \"New Title\"}}]}}"
+              },
+              "expected_output": "Updated page object with modified properties, new timestamps, and change history",
+              "integration": "notion_integration",
+              "integration_node_id": "node-2"
+            },
+            {
+              "name": "notion_list_databases",
+              "original_operation": "list_databases",
+              "description": "List all databases in the workspace (DEPRECATED - Notion removed this endpoint). This operation will always fail with 400 error.",
+              "action": "Attempts to list databases (deprecated)",
+              "parameters": {},
+              "expected_output": "Error response - API deprecated by Notion",
+              "integration": "notion_integration",
+              "integration_node_id": "node-2"
+            },
+            {
+              "name": "notion_get_databases",
+              "original_operation": "get_databases",
+              "description": "Retrieve database schema, properties, and configuration including columns, data types, and filtering options for data management.",
+              "action": "Fetches database structure and schema",
+              "parameters": {
+                "database_id": "string - Unique Notion database identifier (e.g., 2399d11c2d4080e88a50df9278cd4991)"
+              },
+              "expected_output": "Database object with properties schema, column definitions, parent relationships, and configuration",
+              "integration": "notion_integration",
+              "integration_node_id": "node-2"
+            },
+            {
+              "name": "notion_create_databases",
+              "original_operation": "create_databases",
+              "description": "Create new structured databases with custom properties, columns, and data types. Builds relational data storage within Notion workspace.",
+              "action": "Creates new database with schema",
+              "parameters": {
+                "parent": "object - Parent page: {\"page_id\": \"24f9d11c2d4081edbdc7c9e4e02cdaba\"}",
+                "title": "array - Database title: [{\"text\": {\"content\": \"Database Name\"}}]",
+                "properties": "object - Column definitions: {\"Name\": {\"title\": {}}, \"Status\": {\"select\": {\"options\": [{\"name\": \"Done\", \"color\": \"green\"}]}}}"
+              },
+              "expected_output": "Database object with database_id, properties schema, URL, and initial configuration",
+              "integration": "notion_integration",
+              "integration_node_id": "node-2"
+            },
+            {
+              "name": "notion_update_databases",
+              "original_operation": "update_databases",
+              "description": "Modify database title, properties, and schema configuration. Updates database structure while preserving existing data records.",
+              "action": "Updates database schema and properties",
+              "parameters": {
+                "database_id": "string - Database ID to update (e.g., 2399d11c2d4080e88a50df9278cd4991)",
+                "title": "array - New database title: [{\"text\": {\"content\": \"Updated Title\"}}]"
+              },
+              "expected_output": "Updated database object with modified schema, new timestamps, and preserved data",
+              "integration": "notion_integration",
+              "integration_node_id": "node-2"
+            },
+            {
+              "name": "notion_query_databases",
+              "original_operation": "query_databases",
+              "description": "Search and filter database records with complex queries, sorting, and pagination. Returns matching records based on property values.",
+              "action": "Queries database records with filters",
+              "parameters": {
+                "database_id": "string - Database to query (e.g., 2399d11c2d4080e88a50df9278cd4991)",
+                "filter": "object - Query filters: {\"property\": \"Status\", \"select\": {\"equals\": \"Done\"}}"
+              },
+              "expected_output": "Array of matching page objects with property values, pagination info, and total results count",
+              "integration": "notion_integration",
+              "integration_node_id": "node-2"
+            },
+            {
+              "name": "notion_get_blocks",
+              "original_operation": "get_blocks",
+              "description": "Retrieve block content and metadata including block type, content, and formatting. Returns detailed block structure information.",
+              "action": "Fetches block content and metadata",
+              "parameters": {
+                "block_id": "string - Unique Notion block identifier (can use page ID: 24f9d11c2d4081edbdc7c9e4e02cdaba)"
+              },
+              "expected_output": "Block object with type, content, formatting, parent relationships, and timestamps",
+              "integration": "notion_integration",
+              "integration_node_id": "node-2"
+            },
+            {
+              "name": "notion_get_block_children",
+              "original_operation": "get_block_children",
+              "description": "List all child blocks within a parent block or page. Returns nested content structure with hierarchy and block relationships.",
+              "action": "Lists child blocks and content hierarchy",
+              "parameters": {
+                "block_id": "string - Parent block or page ID (e.g., 24f9d11c2d4081edbdc7c9e4e02cdaba)"
+              },
+              "expected_output": "Array of child block objects with content, types, formatting, and nested structure",
+              "integration": "notion_integration",
+              "integration_node_id": "node-2"
+            },
+            {
+              "name": "notion_append_block_children",
+              "original_operation": "append_block_children",
+              "description": "Add new content blocks to pages or existing blocks. Creates rich content including text, headings, lists, and media blocks.",
+              "action": "Adds new content blocks to page",
+              "parameters": {
+                "block_id": "string - Parent block/page to add content to (e.g., 24f9d11c2d4081edbdc7c9e4e02cdaba)",
+                "children": "array - Block objects: [{\"type\": \"paragraph\", \"paragraph\": {\"rich_text\": [{\"text\": {\"content\": \"Text content\"}}]}}]"
+              },
+              "expected_output": "Array of created block objects with block_ids, content, and insertion confirmation",
+              "integration": "notion_integration",
+              "integration_node_id": "node-2"
+            },
+            {
+              "name": "notion_update_blocks",
+              "original_operation": "update_blocks",
+              "description": "Modify existing block content, formatting, and properties. Updates text content while preserving block structure and relationships.",
+              "action": "Updates block content and formatting",
+              "parameters": {
+                "block_id": "string - Block ID to update (e.g., 24f9d11c2d4081edbdc7c9e4e02cdaba)",
+                "paragraph": "object - New content: {\"rich_text\": [{\"text\": {\"content\": \"Updated content\"}}]}"
+              },
+              "expected_output": "Updated block object with modified content, new timestamps, and preserved structure",
+              "integration": "notion_integration",
+              "integration_node_id": "node-2"
+            },
+            {
+              "name": "notion_delete_blocks",
+              "original_operation": "delete_blocks",
+              "description": "Archive or permanently delete blocks from pages. Removes content while maintaining page structure and hierarchy integrity.",
+              "action": "Archives or deletes content blocks",
+              "parameters": {
+                "block_id": "string - Block ID to delete (e.g., 24f9d11c2d4081edbdc7c9e4e02cdaba)"
+              },
+              "expected_output": "Deleted block object with archival status, timestamps, and removal confirmation",
+              "integration": "notion_integration",
+              "integration_node_id": "node-2"
+            }
+          ],
+          "llm_provider_type": "anthropic",
+          "llm_configuration": "Anthropic Default"
+        }
+      }
+    },
+    {
+      "id": "node-1",
+      "type": "http_endpoint",
+      "position": {
+        "x": 440,
+        "y": 410
+      },
+      "data": {
+        "label": "HTTP Endpoint",
+        "config": {
+          "path": "/process",
+          "method": "POST",
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    },
+    {
+      "id": "node-2",
+      "type": "notion_integration",
+      "position": {
+        "x": 710,
+        "y": 280
+      },
+      "data": {
+        "label": "Notion Integration",
+        "config": {
+          "operation": "list_users",
+          "retry_attempts": 3,
+          "timeout_seconds": 30,
+          "integration_config_name": "Notion1"
+        }
+      }
+    },
+    {
+      "id": "node-0_1",
+      "type": "response_formatter",
+      "position": {
+        "x": 990,
+        "y": 410
+      },
+      "data": {
+        "label": "Response Formatter",
+        "config": {}
+      }
+    },
+    {
+      "id": "node-0_2",
+      "type": "razorpay_integration",
+      "position": {
+        "x": 670,
+        "y": 210
+      },
+      "data": {
+        "label": "Razorpay Integration",
+        "config": {
+          "operation": "create_orders",
+          "retry_attempts": 3,
+          "timeout_seconds": 30,
+          "integration_config_name": "Rasorpay"
+        }
+      }
+    },
+    {
+      "id": "node-0_3",
+      "type": "database",
+      "position": {
+        "x": 1290,
+        "y": 410
+      },
+      "data": {
+        "label": "Database",
+        "config": {
+          "query": "INSERT INTO conversations (\n            session_id,\n            user_message,\n            assistant_response,\n            metadata,\n            timestamp,\n            importance\n        ) VALUES (\n            '{{session_id}}',\n            '{{user_message}}',\n            '{{assistant_response}}',\n            '{{metadata}}',\n            CURRENT_TIMESTAMP,\n            {{importance}}\n        )"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-node-0-node-0_1-final_response-tool_result-0",
+      "source": "node-0",
+      "target": "node-0_1",
+      "sourceHandle": "final_response",
+      "targetHandle": "tool_result"
+    },
+    {
+      "id": "edge-node-0-node-0_2-integration_requests-query_data-1",
+      "source": "node-0",
+      "target": "node-0_2",
+      "sourceHandle": "integration_requests",
+      "targetHandle": "query_data"
+    },
+    {
+      "id": "edge-node-0_2-node-0-result-integration_results-2",
+      "source": "node-0_2",
+      "target": "node-0",
+      "sourceHandle": "result",
+      "targetHandle": "integration_results"
+    },
+    {
+      "id": "edge-node-0_2-node-0-error-integration_results-3",
+      "source": "node-0_2",
+      "target": "node-0",
+      "sourceHandle": "error",
+      "targetHandle": "integration_results"
+    },
+    {
+      "id": "edge-node-1-node-0-request-user_input-4",
+      "source": "node-1",
+      "target": "node-0",
+      "sourceHandle": "request",
+      "targetHandle": "user_input"
+    },
+    {
+      "id": "edge-node-0_1-node-0_3-formatted_response-data-5",
+      "source": "node-0_1",
+      "target": "node-0_3",
+      "sourceHandle": "formatted_response",
+      "targetHandle": "data"
+    },
+    {
+      "id": "edge-node-0-node-2-integration_requests-query_data-0",
+      "source": "node-0",
+      "target": "node-2",
+      "sourceHandle": "integration_requests",
+      "targetHandle": "query_data"
+    },
+    {
+      "id": "edge-node-2-node-0-result-integration_results-1",
+      "source": "node-2",
+      "target": "node-0",
+      "sourceHandle": "result",
+      "targetHandle": "integration_results"
+    },
+    {
+      "id": "edge-node-2-node-0-error-integration_results-2",
+      "source": "node-2",
+      "target": "node-0",
+      "sourceHandle": "error",
+      "targetHandle": "integration_results"
+    }
+  ],
+  "variables": {},
+  "config": {},
+  "created_at": "2025-09-08T09:30:35.903052",
+  "updated_at": "2025-09-19T09:05:06.676949"
+}

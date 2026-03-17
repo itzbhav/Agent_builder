@@ -1,0 +1,130 @@
+{
+  "conversation_schema": {
+    "table_name": "conversations",
+    "columns": [
+      {
+        "name": "id",
+        "type": "INTEGER",
+        "constraints": "PRIMARY KEY AUTOINCREMENT",
+        "description": "Unique identifier for each conversation entry",
+        "required": true
+      },
+      {
+        "name": "session_id",
+        "type": "TEXT",
+        "constraints": "NOT NULL",
+        "description": "Session identifier to group related conversations",
+        "required": true
+      },
+      {
+        "name": "user_message",
+        "type": "TEXT",
+        "constraints": "",
+        "description": "The user's input message",
+        "required": false
+      },
+      {
+        "name": "assistant_response",
+        "type": "TEXT",
+        "constraints": "",
+        "description": "The AI assistant's response",
+        "required": false
+      },
+      {
+        "name": "metadata",
+        "type": "TEXT",
+        "constraints": "",
+        "description": "JSON string containing additional context (tool_used, confidence, etc.)",
+        "required": false,
+        "json_structure": {
+          "agent_id": "string",
+          "tool_used": "string",
+          "confidence": "float",
+          "reasoning_steps": "array",
+          "memory_references": "array",
+          "execution_time": "float"
+        }
+      },
+      {
+        "name": "timestamp",
+        "type": "DATETIME",
+        "constraints": "DEFAULT CURRENT_TIMESTAMP",
+        "description": "When the conversation occurred",
+        "required": false
+      },
+      {
+        "name": "embedding_id",
+        "type": "TEXT",
+        "constraints": "",
+        "description": "Reference to vector embedding if stored separately",
+        "required": false
+      },
+      {
+        "name": "importance",
+        "type": "REAL",
+        "constraints": "DEFAULT 0.5",
+        "description": "Importance score (0.0-1.0) for memory prioritization",
+        "required": false
+      }
+    ],
+    "indices": [
+      {
+        "name": "idx_session_id",
+        "column": "session_id",
+        "description": "Index for fast session-based queries"
+      },
+      {
+        "name": "idx_timestamp",
+        "column": "timestamp",
+        "description": "Index for chronological queries"
+      },
+      {
+        "name": "idx_importance",
+        "column": "importance",
+        "description": "Index for priority-based retrieval"
+      }
+    ]
+  },
+  "alternative_schemas": {
+    "minimal": {
+      "description": "Minimal schema for basic conversation storage",
+      "columns": [
+        "id",
+        "session_id",
+        "user_message",
+        "assistant_response",
+        "timestamp"
+      ]
+    },
+    "extended": {
+      "description": "Extended schema with additional analytics fields",
+      "additional_columns": [
+        {
+          "name": "user_id",
+          "type": "TEXT",
+          "description": "User identifier for multi-user systems"
+        },
+        {
+          "name": "workflow_id",
+          "type": "TEXT",
+          "description": "Which workflow was used"
+        },
+        {
+          "name": "tokens_used",
+          "type": "INTEGER",
+          "description": "Number of tokens consumed"
+        },
+        {
+          "name": "cost",
+          "type": "REAL",
+          "description": "Cost of the interaction"
+        },
+        {
+          "name": "error_message",
+          "type": "TEXT",
+          "description": "Error details if any"
+        }
+      ]
+    }
+  }
+}

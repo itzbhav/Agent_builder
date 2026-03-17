@@ -1,0 +1,141 @@
+[
+  {
+    "name": "list_users",
+    "description": "Retrieve all users in the Notion workspace including team members, guests, and bots. Returns user profiles with permissions and access levels.",
+    "action": "Lists all workspace users",
+    "expected_output": "Array of user objects with names, emails, avatars, user types, and workspace permissions",
+    "parameters": {}
+  },
+  {
+    "name": "get_users", 
+    "description": "Get detailed profile information for a specific user including their role, permissions, and recent activity in the workspace.",
+    "action": "Fetches specific user profile data",
+    "expected_output": "User object with full profile, permissions, workspace role, and activity timestamps",
+    "parameters": {
+      "user_id": "string - Unique Notion user identifier (e.g., 239d872b-594c-8154-93ad-00021ab2c466)"
+    }
+  },
+  {
+    "name": "get_pages",
+    "description": "Retrieve complete page content, properties, metadata, and structure. Returns page data including title, content blocks, and property values.",
+    "action": "Fetches page content and metadata", 
+    "expected_output": "Page object with title, properties, content structure, creation/edit timestamps, and parent relationships",
+    "parameters": {
+      "page_id": "string - Unique Notion page identifier (e.g., 24f9d11c2d4081edbdc7c9e4e02cdaba)"
+    }
+  },
+  {
+    "name": "create_pages",
+    "description": "Create new pages with custom properties, content blocks, and parent relationships. Generates structured pages within workspace hierarchy.",
+    "action": "Creates new page with content",
+    "expected_output": "Created page object with page_id, URL, properties, and initial content structure", 
+    "parameters": {
+      "parent": "object - Parent relationship: {\"page_id\": \"24f9d11c2d4081edbdc7c9e4e02cdaba\"} or {\"database_id\": \"database_id_here\"}",
+      "properties": "object - Page properties: {\"title\": {\"title\": [{\"text\": {\"content\": \"Page Title\"}}]}}"
+    }
+  },
+  {
+    "name": "update_pages",
+    "description": "Modify page properties, titles, and metadata. Updates existing page information while preserving content structure and relationships.",
+    "action": "Updates page properties and metadata",
+    "expected_output": "Updated page object with modified properties, new timestamps, and change history",
+    "parameters": {
+      "page_id": "string - Page ID to update (e.g., 24f9d11c2d4081edbdc7c9e4e02cdaba)",
+      "properties": "object - Properties to modify: {\"title\": {\"title\": [{\"text\": {\"content\": \"New Title\"}}]}}"
+    }
+  },
+  {
+    "name": "list_databases", 
+    "description": "List all databases in the workspace (DEPRECATED - Notion removed this endpoint). This operation will always fail with 400 error.",
+    "action": "Attempts to list databases (deprecated)",
+    "expected_output": "Error response - API deprecated by Notion",
+    "parameters": {}
+  },
+  {
+    "name": "get_databases",
+    "description": "Retrieve database schema, properties, and configuration including columns, data types, and filtering options for data management.",
+    "action": "Fetches database structure and schema",
+    "expected_output": "Database object with properties schema, column definitions, parent relationships, and configuration",
+    "parameters": {
+      "database_id": "string - Unique Notion database identifier (e.g., 2399d11c2d4080e88a50df9278cd4991)"
+    }
+  },
+  {
+    "name": "create_databases",
+    "description": "Create new structured databases with custom properties, columns, and data types. Builds relational data storage within Notion workspace.",
+    "action": "Creates new database with schema",
+    "expected_output": "Database object with database_id, properties schema, URL, and initial configuration",
+    "parameters": {
+      "parent": "object - Parent page: {\"page_id\": \"24f9d11c2d4081edbdc7c9e4e02cdaba\"}",
+      "title": "array - Database title: [{\"text\": {\"content\": \"Database Name\"}}]",
+      "properties": "object - Column definitions: {\"Name\": {\"title\": {}}, \"Status\": {\"select\": {\"options\": [{\"name\": \"Done\", \"color\": \"green\"}]}}}"
+    }
+  },
+  {
+    "name": "update_databases",
+    "description": "Modify database title, properties, and schema configuration. Updates database structure while preserving existing data records.",
+    "action": "Updates database schema and properties",
+    "expected_output": "Updated database object with modified schema, new timestamps, and preserved data", 
+    "parameters": {
+      "database_id": "string - Database ID to update (e.g., 2399d11c2d4080e88a50df9278cd4991)",
+      "title": "array - New database title: [{\"text\": {\"content\": \"Updated Title\"}}]"
+    }
+  },
+  {
+    "name": "query_databases",
+    "description": "Search and filter database records with complex queries, sorting, and pagination. Returns matching records based on property values.",
+    "action": "Queries database records with filters",
+    "expected_output": "Array of matching page objects with property values, pagination info, and total results count",
+    "parameters": {
+      "database_id": "string - Database to query (e.g., 2399d11c2d4080e88a50df9278cd4991)",
+      "filter": "object - Query filters: {\"property\": \"Status\", \"select\": {\"equals\": \"Done\"}}"
+    }
+  },
+  {
+    "name": "get_blocks",
+    "description": "Retrieve block content and metadata including block type, content, and formatting. Returns detailed block structure information.",
+    "action": "Fetches block content and metadata", 
+    "expected_output": "Block object with type, content, formatting, parent relationships, and timestamps",
+    "parameters": {
+      "block_id": "string - Unique Notion block identifier (can use page ID: 24f9d11c2d4081edbdc7c9e4e02cdaba)"
+    }
+  },
+  {
+    "name": "get_block_children",
+    "description": "List all child blocks within a parent block or page. Returns nested content structure with hierarchy and block relationships.",
+    "action": "Lists child blocks and content hierarchy",
+    "expected_output": "Array of child block objects with content, types, formatting, and nested structure",
+    "parameters": {
+      "block_id": "string - Parent block or page ID (e.g., 24f9d11c2d4081edbdc7c9e4e02cdaba)"
+    }
+  },
+  {
+    "name": "append_block_children",
+    "description": "Add new content blocks to pages or existing blocks. Creates rich content including text, headings, lists, and media blocks.",
+    "action": "Adds new content blocks to page",
+    "expected_output": "Array of created block objects with block_ids, content, and insertion confirmation",
+    "parameters": {
+      "block_id": "string - Parent block/page to add content to (e.g., 24f9d11c2d4081edbdc7c9e4e02cdaba)",
+      "children": "array - Block objects: [{\"type\": \"paragraph\", \"paragraph\": {\"rich_text\": [{\"text\": {\"content\": \"Text content\"}}]}}]"
+    }
+  },
+  {
+    "name": "update_blocks",
+    "description": "Modify existing block content, formatting, and properties. Updates text content while preserving block structure and relationships.",
+    "action": "Updates block content and formatting",
+    "expected_output": "Updated block object with modified content, new timestamps, and preserved structure",
+    "parameters": {
+      "block_id": "string - Block ID to update (e.g., 24f9d11c2d4081edbdc7c9e4e02cdaba)",
+      "paragraph": "object - New content: {\"rich_text\": [{\"text\": {\"content\": \"Updated content\"}}]}"
+    }
+  },
+  {
+    "name": "delete_blocks",
+    "description": "Archive or permanently delete blocks from pages. Removes content while maintaining page structure and hierarchy integrity.",
+    "action": "Archives or deletes content blocks",
+    "expected_output": "Deleted block object with archival status, timestamps, and removal confirmation",
+    "parameters": {
+      "block_id": "string - Block ID to delete (e.g., 24f9d11c2d4081edbdc7c9e4e02cdaba)"
+    }
+  }
+]

@@ -1,0 +1,87 @@
+{
+  "conversation_storage_sqlite": {
+    "name": "Conversation Storage (SQLite)",
+    "description": "Store user-agent conversations locally with SQLite",
+    "icon": "\ud83d\udcac",
+    "category": "Database",
+    "tags": [
+      "conversations",
+      "local",
+      "development"
+    ],
+    "difficulty": "beginner",
+    "config": {
+      "db_type": "sqlite",
+      "connection_string": "storage/conversations.db",
+      "operation": "insert",
+      "auto_create_table": true,
+      "query": "INSERT INTO conversations (session_id, user_message, assistant_response, metadata, timestamp, importance) \n                               VALUES ('{{session_id}}', '{{user_message}}', '{{assistant_response}}', '{{metadata}}', CURRENT_TIMESTAMP, {{importance}})",
+      "table_schema": "conversations_standard"
+    },
+    "setup_required": {
+      "steps": [
+        "Database file will be created automatically",
+        "Table schema will be initialized on first use",
+        "Connect to response_formatter node output"
+      ],
+      "auto_setup": true
+    }
+  },
+  "conversation_storage_postgres": {
+    "name": "Conversation Storage (PostgreSQL)",
+    "description": "Store conversations in PostgreSQL for production use",
+    "icon": "\ud83d\udc18",
+    "category": "Database",
+    "tags": [
+      "conversations",
+      "postgresql",
+      "production"
+    ],
+    "difficulty": "intermediate",
+    "config": {
+      "db_type": "postgresql",
+      "connection_string": "postgresql://{{username}}:{{password}}@{{host}}:{{port}}/{{database}}",
+      "operation": "insert",
+      "auto_create_table": true,
+      "query": "INSERT INTO conversations (session_id, user_message, assistant_response, metadata, timestamp, importance) \n                               VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP, $5)",
+      "table_schema": "conversations_standard"
+    },
+    "setup_required": {
+      "steps": [
+        "Provide PostgreSQL connection details",
+        "Ensure database exists and is accessible",
+        "Table will be created automatically",
+        "Connect to response_formatter node output"
+      ],
+      "auto_setup": false,
+      "requires_credentials": true
+    }
+  },
+  "analytics_storage": {
+    "name": "Analytics & Metrics Storage",
+    "description": "Store detailed analytics and performance metrics",
+    "icon": "\ud83d\udcca",
+    "category": "Analytics",
+    "tags": [
+      "analytics",
+      "metrics",
+      "performance"
+    ],
+    "difficulty": "intermediate",
+    "config": {
+      "db_type": "sqlite",
+      "connection_string": "storage/analytics.db",
+      "operation": "insert",
+      "auto_create_table": true,
+      "query": "INSERT INTO analytics (session_id, tool_used, execution_time, tokens_used, cost, success, timestamp) \n                               VALUES ('{{session_id}}', '{{tool_name}}', {{execution_time}}, {{tokens_used}}, {{cost}}, {{success}}, CURRENT_TIMESTAMP)",
+      "table_schema": "analytics_standard"
+    },
+    "setup_required": {
+      "steps": [
+        "Analytics database created automatically",
+        "Connect to multiple workflow outputs for comprehensive tracking"
+      ],
+      "auto_setup": true
+    }
+  }
+}

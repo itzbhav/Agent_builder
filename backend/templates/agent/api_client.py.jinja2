@@ -1,0 +1,208 @@
+# Generated {{integration.client_class}} - {{integration.title}} Integration
+# Based on Jira Agent API Client Pattern
+
+import requests
+import json
+import logging
+from typing import Dict, Any, Optional, List, Union
+from datetime import datetime
+
+logger = logging.getLogger(__name__)
+
+class {{integration.client_class}}:
+    """
+    {{integration.title}} API client for {{domain_title}} agent.
+    Follows Jira agent API client patterns for consistency.
+    """
+    
+    def __init__(self, base_url: str{% for param in integration.auth_params %}, {{param.name}}: str{% endfor %}):
+        self.base_url = base_url.rstrip('/')
+        {% for param in integration.auth_params %}
+        self.{{param.name}} = {{param.name}}
+        {% endfor %}
+        
+        # Initialize session with standard settings
+        self.session = requests.Session()
+        self.session.headers.update({
+            'Content-Type': 'application/json',
+            'User-Agent': '{{agent_name}}-Agent/{{version}}'
+        })
+        
+        # Setup authentication
+        self._setup_auth()
+        
+        # Test connection
+        self._test_connection()
+
+    def _setup_auth(self):
+        """Setup authentication based on integration configuration"""
+        {% if integration.auth_type == 'bearer' %}
+        self.session.headers.update({
+            'Authorization': f'Bearer {self.api_token}'
+        })
+        {% elif integration.auth_type == 'basic' %}
+        self.session.auth = (self.username, self.api_token)
+        {% elif integration.auth_type == 'header' %}
+        self.session.headers.update({
+            '{{integration.auth_header}}': self.api_key
+        })
+        {% elif integration.auth_type == 'oauth' %}
+        # OAuth setup would be implemented here
+        logger.warning("OAuth authentication not yet implemented")
+        {% elif integration.auth_type == 'custom' %}
+        # Custom authentication logic
+        {{integration.custom_auth | indent(8)}}
+        {% endif %}
+
+    def _test_connection(self):
+        """Test the connection to the API"""
+        try:
+            {% if integration.health_endpoint %}
+            response = self.session.get(f"{self.base_url}/{{integration.health_endpoint}}")
+            if response.status_code == 200:
+                logger.info(f"{{integration.title}} API connection successful")
+            else:
+                logger.warning(f"{{integration.title}} API connection test returned status {response.status_code}")
+            {% else %}
+            # No specific health endpoint, API client ready
+            logger.info(f"{{integration.title}} API client initialized")
+            {% endif %}
+        except Exception as e:
+            logger.error(f"{{integration.title}} API connection test failed: {e}")
+
+    def _make_request(self, method: str, endpoint: str, **kwargs) -> Dict[str, Any]:
+        """
+        Make HTTP request with error handling (Jira agent pattern)
+        """
+        url = f"{self.base_url}/{endpoint.lstrip('/')}"
+        
+        try:
+            response = self.session.request(method, url, **kwargs)
+            
+            # Log request for debugging
+            logger.debug(f"{method} {url} -> {response.status_code}")
+            
+            # Handle different response codes
+            if response.status_code == 200:
+                return response.json() if response.content else {}
+            elif response.status_code == 201:
+                return response.json() if response.content else {"created": True}
+            elif response.status_code == 204:
+                return {"success": True}
+            elif response.status_code == 400:
+                error_data = response.json() if response.content else {}
+                raise ValueError(f"Bad request: {error_data.get('message', response.text)}")
+            elif response.status_code == 401:
+                raise ValueError("Authentication failed. Check your credentials.")
+            elif response.status_code == 403:
+                raise ValueError("Access forbidden. Check your permissions.")
+            elif response.status_code == 404:
+                raise ValueError(f"Resource not found: {endpoint}")
+            elif response.status_code >= 500:
+                raise Exception(f"Server error: {response.status_code} - {response.text}")
+            else:
+                raise Exception(f"Unexpected response: {response.status_code} - {response.text}")
+                
+        except requests.RequestException as e:
+            logger.error(f"Request failed: {e}")
+            raise Exception(f"Network error: {str(e)}")
+
+    # Generated API methods based on workflow integrations
+    {% for method in integration.methods %}
+    def {{method.name}}(self{% for param in method.parameters %}, {{param.name}}{% if param.default is defined %}={{param.default}}{% endif %}{% if not param.required %}=None{% endif %}{% endfor %}) -> Dict[str, Any]:
+        """
+        {{method.description}}
+        
+        {% if method.parameters %}
+        Args:
+        {% for param in method.parameters %}
+            {{param.name}} ({{param.type}}): {{param.description}}{% if not param.required %} (Optional){% endif %}
+        {% endfor %}
+        {% endif %}
+        
+        Returns:
+            Dict[str, Any]: API response data
+        """
+        {% if method.validation %}
+        # Parameter validation
+        {{method.validation | indent(8)}}
+        {% endif %}
+        
+        {% if method.type == 'GET' %}
+        # Build query parameters
+        params = {}
+        {% for param in method.parameters %}
+        if {{param.name}} is not None:
+            {% if param.transform %}
+            params['{{param.api_name or param.name}}'] = {{param.transform}}
+            {% else %}
+            params['{{param.api_name or param.name}}'] = {{param.name}}
+            {% endif %}
+        {% endfor %}
+        
+        return self._make_request('GET', '{{method.endpoint}}', params=params)
+        
+        {% elif method.type in ['POST', 'PUT', 'PATCH'] %}
+        # Build request body
+        data = {}
+        {% for param in method.parameters %}
+        if {{param.name}} is not None:
+            {% if param.transform %}
+            data['{{param.api_name or param.name}}'] = {{param.transform}}
+            {% else %}
+            data['{{param.api_name or param.name}}'] = {{param.name}}
+            {% endif %}
+        {% endfor %}
+        
+        {% if method.custom_processing %}
+        # Custom data processing
+        {{method.custom_processing | indent(8)}}
+        {% endif %}
+        
+        return self._make_request('{{method.type}}', '{{method.endpoint}}', json=data)
+        
+        {% elif method.type == 'DELETE' %}
+        # Build endpoint with path parameters
+        endpoint = '{{method.endpoint}}'
+        {% for param in method.parameters %}
+        {% if param.in_path %}
+        endpoint = endpoint.replace('{' + '{{param.name}}' + '}', str({{param.name}}))
+        {% endif %}
+        {% endfor %}
+        
+        return self._make_request('DELETE', endpoint)
+        
+        {% endif %}
+        
+    {% endfor %}
+
+    {% if integration.custom_methods %}
+    # Custom methods specific to this integration
+    {% for custom_method in integration.custom_methods %}
+    {{custom_method | indent(4)}}
+    {% endfor %}
+    {% endif %}
+
+    def get_connection_status(self) -> Dict[str, Any]:
+        """Get connection status and basic info"""
+        try:
+            {% if integration.info_endpoint %}
+            info = self._make_request('GET', '{{integration.info_endpoint}}')
+            return {
+                "connected": True,
+                "service": "{{integration.title}}",
+                "info": info
+            }
+            {% else %}
+            return {
+                "connected": True,
+                "service": "{{integration.title}}",
+                "base_url": self.base_url
+            }
+            {% endif %}
+        except Exception as e:
+            return {
+                "connected": False,
+                "service": "{{integration.title}}",
+                "error": str(e)
+            }

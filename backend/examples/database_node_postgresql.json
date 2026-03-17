@@ -1,0 +1,20 @@
+{
+  "node_configuration": {
+    "db_type": "postgresql",
+    "connection_string": "postgresql://user:password@localhost:5432/agentbuilder",
+    "operation": "insert",
+    "query": "INSERT INTO conversations (\n            session_id,\n            user_message,\n            assistant_response,\n            metadata,\n            timestamp,\n            importance\n        ) VALUES (\n            '{{session_id}}',\n            '{{user_message}}',\n            '{{assistant_response}}',\n            '{{metadata}}',\n            CURRENT_TIMESTAMP,\n            {{importance}}\n        )",
+    "data_mapping": {
+      "session_id": "{{session_id}}",
+      "user_message": "{{user_message}}",
+      "assistant_response": "{{assistant_response}}",
+      "metadata": "{\"agent_id\": \"{{agent_id}}\", \"tool_used\": \"{{tool_name}}\", \"confidence\": \"{{confidence}}\", \"reasoning_steps\": \"{{reasoning_steps}}\", \"execution_time\": \"{{execution_time}}\"}",
+      "importance": "{{importance}}"
+    },
+    "description": "Store conversations using standard schema"
+  },
+  "usage_example": {
+    "description": "Copy this configuration to your database node",
+    "workflow_integration": "Connect response_formatter \u2192 database_node"
+  }
+}

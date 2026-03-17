@@ -1,0 +1,290 @@
+# Generated ADK Base Agent - Compatible with OrgGPT Remote Agent Protocol
+# Based on Jira Agent Architecture with Enhanced Features
+
+import difflib
+from typing import List, Dict, Any, Optional, Tuple
+from dataclasses import dataclass
+import asyncio
+
+@dataclass
+class ActionContext:
+    """Maintains context between actions for chaining."""
+    previous_results: List[Dict[str, Any]] = None
+    current_action_index: int = 0
+    session_data: Dict[str, Any] = None
+    
+    def __post_init__(self):
+        if self.previous_results is None:
+            self.previous_results = []
+        if self.session_data is None:
+            self.session_data = {}
+
+class ADKAgent:
+    """
+    Enhanced base class for all generated agents.
+    Maintains compatibility with OrgGPT's remote agent protocol.
+    Features:
+    - Fuzzy matching for intent resolution
+    - Multi-action support
+    - Context chaining between actions
+    - Intent aliasing system
+    - Memory management (short-term and long-term)
+    - Task planning and decomposition
+    """
+    
+    def __init__(self, config=None):
+        self.config = config or {}
+        self.tools = {}
+        self.intent_aliases = {}  # Maps alternative phrasings to tool names
+        self.context = ActionContext()
+        self.fuzzy_match_threshold = 0.6  # Configurable threshold for fuzzy matching
+        
+        # Memory systems
+        self.short_term_memory = None  # Will be initialized if memory nodes are used
+        self.long_term_memory = None   # Will be initialized if vector DB is configured
+        self.memory_enabled = config.get('enable_memory', False)
+        
+        # Planning system
+        self.planner = None  # Will be initialized if planning nodes are used
+        self.planning_enabled = config.get('enable_planning', False)
+
+    def register_tool(self, tool, aliases=None):
+        """Register a tool (action) with the agent, optionally with aliases."""
+        self.tools[tool.name] = tool
+        if aliases:
+            for alias in aliases:
+                self.intent_aliases[alias.lower()] = tool.name
+
+    def get_tool(self, name):
+        """Get a registered tool by name with fuzzy matching support."""
+        # Direct match
+        if name in self.tools:
+            return self.tools[name]
+        
+        # Check aliases
+        name_lower = name.lower()
+        if name_lower in self.intent_aliases:
+            return self.tools[self.intent_aliases[name_lower]]
+        
+        # Fuzzy match
+        return self._fuzzy_match_tool(name)
+    
+    def _fuzzy_match_tool(self, name: str) -> Optional[Any]:
+        """Find the closest matching tool using fuzzy string matching."""
+        name_lower = name.lower()
+        
+        # Check tool names
+        tool_names = list(self.tools.keys())
+        matches = difflib.get_close_matches(name, tool_names, n=1, cutoff=self.fuzzy_match_threshold)
+        if matches:
+            return self.tools[matches[0]]
+        
+        # Check aliases
+        alias_names = list(self.intent_aliases.keys())
+        matches = difflib.get_close_matches(name_lower, alias_names, n=1, cutoff=self.fuzzy_match_threshold)
+        if matches:
+            return self.tools[self.intent_aliases[matches[0]]]
+        
+        return None
+    
+    def get_tool_suggestions(self, name: str, max_suggestions: int = 3) -> List[str]:
+        """Get suggestions for similar tool names when exact match fails."""
+        all_names = list(self.tools.keys()) + list(self.intent_aliases.keys())
+        suggestions = difflib.get_close_matches(name.lower(), 
+                                              [n.lower() for n in all_names], 
+                                              n=max_suggestions, 
+                                              cutoff=0.4)
+        return suggestions
+
+    async def extract_intent(self, user_input: str) -> Dict[str, Any]:
+        """
+        Extract intent from user input.
+        Returns a dict with 'actions' (list of actions to perform) and 'confidence'.
+        To be implemented in the domain-specific agent.
+        """
+        raise NotImplementedError("Intent extraction must be implemented in domain agent.")
+
+    async def handle_user_input(self, user_input: str) -> Dict[str, Any]:
+        """
+        Enhanced main agent loop for processing user input.
+        Supports multi-action execution and context chaining.
+        """
+        try:
+            # Extract intent(s) from user input
+            intent_result = await self.extract_intent(user_input)
+            
+            # Handle single action (backward compatibility)
+            if 'action' in intent_result and 'actions' not in intent_result:
+                intent_result['actions'] = [intent_result]
+            
+            # Process multiple actions
+            if 'actions' in intent_result:
+                results = []
+                for idx, action in enumerate(intent_result['actions']):
+                    self.context.current_action_index = idx
+                    result = await self._execute_action(action)
+                    results.append(result)
+                    
+                    # Store result in context for next action
+                    self.context.previous_results.append(result)
+                    
+                    # Break on error unless configured to continue
+                    if result.get('error') and not self.config.get('continue_on_error', False):
+                        break
+                
+                return {
+                    'success': all(r.get('success', False) for r in results),
+                    'results': results,
+                    'actions_completed': len(results),
+                    'total_actions': len(intent_result['actions'])
+                }
+            else:
+                # Fallback for simple implementations
+                return await self._execute_single_action(intent_result)
+                
+        except Exception as e:
+            return {
+                'success': False,
+                'error': str(e),
+                'error_type': type(e).__name__
+            }
+    
+    async def _execute_action(self, action: Dict[str, Any]) -> Dict[str, Any]:
+        """Execute a single action with proper error handling."""
+        action_name = action.get('action') or action.get('tool')
+        tool = self.get_tool(action_name)
+        
+        if not tool:
+            suggestions = self.get_tool_suggestions(action_name)
+            return {
+                'success': False,
+                'error': f"Unknown action: {action_name}",
+                'suggestions': suggestions
+            }
+        
+        try:
+            # Add context to parameters if the tool supports it
+            params = action.get('parameters', {})
+            if hasattr(tool, 'accepts_context') and tool.accepts_context:
+                params['_context'] = self.context
+            
+            # Execute the tool
+            result = await tool.execute(params) if asyncio.iscoroutinefunction(tool.execute) else tool.execute(params)
+            
+            return {
+                'success': True,
+                'action': action_name,
+                'result': result
+            }
+        except Exception as e:
+            return {
+                'success': False,
+                'action': action_name,
+                'error': str(e),
+                'error_type': type(e).__name__
+            }
+    
+    async def _execute_single_action(self, intent_result: Dict[str, Any]) -> Dict[str, Any]:
+        """Backward compatibility method for single action execution."""
+        return await self._execute_action(intent_result)
+    
+    def reset_context(self):
+        """Reset the action context for a new session."""
+        self.context = ActionContext()
+    
+    def get_context(self) -> ActionContext:
+        """Get the current action context."""
+        return self.context
+    
+    # Memory Management Methods
+    
+    def initialize_memory(self, memory_type: str = "short_term", **kwargs):
+        """Initialize memory system for the agent."""
+        if memory_type == "short_term":
+            from collections import deque
+            self.short_term_memory = {
+                'items': deque(maxlen=kwargs.get('max_items', 50)),
+                'summary': '',
+                'metadata': {}
+            }
+            self.memory_enabled = True
+        elif memory_type == "long_term":
+            # Initialize vector database connection
+            self.long_term_memory = {
+                'store_type': kwargs.get('store_type', 'in_memory'),
+                'index': None,
+                'config': kwargs
+            }
+        return True
+    
+    async def store_memory(self, data: Dict[str, Any], memory_type: str = "short_term"):
+        """Store data in agent's memory."""
+        if not self.memory_enabled:
+            return {'success': False, 'error': 'Memory not enabled'}
+        
+        if memory_type == "short_term" and self.short_term_memory:
+            from datetime import datetime
+            self.short_term_memory['items'].append({
+                'data': data,
+                'timestamp': datetime.now(),
+                'type': data.get('type', 'general')
+            })
+            return {'success': True, 'stored': True}
+        
+        return {'success': False, 'error': f'Memory type {memory_type} not initialized'}
+    
+    async def retrieve_memory(self, query: str = None, memory_type: str = "short_term", limit: int = 10):
+        """Retrieve data from agent's memory."""
+        if not self.memory_enabled:
+            return {'success': False, 'error': 'Memory not enabled'}
+        
+        if memory_type == "short_term" and self.short_term_memory:
+            items = list(self.short_term_memory['items'])
+            if query:
+                # Simple keyword search
+                filtered = [item for item in items if query.lower() in str(item.get('data', '')).lower()]
+                return {'success': True, 'items': filtered[-limit:]}
+            return {'success': True, 'items': items[-limit:]}
+        
+        return {'success': False, 'error': f'Memory type {memory_type} not initialized'}
+    
+    def clear_memory(self, memory_type: str = "short_term"):
+        """Clear agent's memory."""
+        if memory_type == "short_term" and self.short_term_memory:
+            self.short_term_memory['items'].clear()
+            self.short_term_memory['summary'] = ''
+            return {'success': True, 'cleared': True}
+        return {'success': False, 'error': f'Memory type {memory_type} not initialized'}
+    
+    # Task Planning Methods
+    
+    async def decompose_task(self, task: str, available_tools: List[str] = None) -> Dict[str, Any]:
+        """Decompose a complex task into subtasks."""
+        if not self.planning_enabled:
+            # Simple decomposition without planning system
+            return {
+                'subtasks': [{'id': '1', 'description': task, 'tool': 'unknown'}],
+                'execution_plan': {'total_steps': 1}
+            }
+        
+        # Would integrate with TaskDecomposerNode if available
+        available_tools = available_tools or list(self.tools.keys())
+        
+        # Simple template-based decomposition
+        subtasks = []
+        if any(word in task.lower() for word in ['create', 'new', 'add']):
+            subtasks = [
+                {'id': '1', 'description': 'Validate input', 'dependencies': []},
+                {'id': '2', 'description': 'Check permissions', 'dependencies': ['1']},
+                {'id': '3', 'description': f'Execute: {task}', 'dependencies': ['2']}
+            ]
+        else:
+            subtasks = [{'id': '1', 'description': task, 'dependencies': []}]
+        
+        return {
+            'subtasks': subtasks,
+            'execution_plan': {
+                'total_steps': len(subtasks),
+                'strategy': 'template'
+            }
+        }

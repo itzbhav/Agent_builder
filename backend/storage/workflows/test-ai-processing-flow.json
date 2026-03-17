@@ -1,0 +1,161 @@
+{
+  "id": "test-ai-processing-flow",
+  "name": "AI Processing Test Flow",
+  "description": "Test AI and LLM nodes with conversation context",
+  "nodes": [
+    {
+      "id": "webhook_trigger",
+      "type": "webhook_trigger",
+      "position": {
+        "x": 50,
+        "y": 200
+      },
+      "data": {
+        "label": "Webhook Start",
+        "config": {
+          "webhook_path": "/ai-test",
+          "method": "POST",
+          "auth_required": false
+        }
+      }
+    },
+    {
+      "id": "context_extractor",
+      "type": "conversation_context",
+      "position": {
+        "x": 300,
+        "y": 200
+      },
+      "data": {
+        "label": "Extract Context",
+        "config": {
+          "extract_entities": true,
+          "detect_sentiment": true,
+          "extract_action_items": true,
+          "maintain_history": true
+        }
+      }
+    },
+    {
+      "id": "intent_processor",
+      "type": "llm_intent_processor",
+      "position": {
+        "x": 550,
+        "y": 200
+      },
+      "data": {
+        "label": "Process Intent",
+        "config": {
+          "llm_provider": "openai",
+          "model": "gpt-4o",
+          "temperature": 0.3,
+          "confidence_threshold": 0.8,
+          "system_prompt": "You are an AI assistant. Analyze the user's request and determine their intent.",
+          "available_tools": []
+        }
+      }
+    },
+    {
+      "id": "short_term_memory",
+      "type": "short_term_memory",
+      "position": {
+        "x": 800,
+        "y": 150
+      },
+      "data": {
+        "label": "Store in Memory",
+        "config": {
+          "memory_type": "conversation",
+          "session_timeout": 1800,
+          "max_entries": 100,
+          "importance_threshold": 0.5
+        }
+      }
+    },
+    {
+      "id": "conversational_formatter",
+      "type": "conversational_formatter",
+      "position": {
+        "x": 800,
+        "y": 250
+      },
+      "data": {
+        "label": "Format Response",
+        "config": {
+          "personality": "friendly",
+          "use_context_awareness": true,
+          "include_suggestions": true,
+          "adapt_to_sentiment": true,
+          "use_dynamic_generation": true,
+          "llm_provider": "openai",
+          "llm_model": "gpt-4o"
+        }
+      }
+    },
+    {
+      "id": "final_output",
+      "type": "response",
+      "position": {
+        "x": 1050,
+        "y": 200
+      },
+      "data": {
+        "label": "Final Output",
+        "config": {
+          "format": "json",
+          "status_code": 200
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "webhook_trigger",
+      "target": "context_extractor",
+      "sourceHandle": "payload",
+      "targetHandle": "user_input"
+    },
+    {
+      "id": "e2",
+      "source": "context_extractor",
+      "target": "intent_processor",
+      "sourceHandle": "user_input_passthrough",
+      "targetHandle": "user_input"
+    },
+    {
+      "id": "e3",
+      "source": "intent_processor",
+      "target": "short_term_memory",
+      "sourceHandle": "response",
+      "targetHandle": "content"
+    },
+    {
+      "id": "e4",
+      "source": "intent_processor",
+      "target": "conversational_formatter",
+      "sourceHandle": "response",
+      "targetHandle": "result"
+    },
+    {
+      "id": "e5",
+      "source": "context_extractor",
+      "target": "conversational_formatter",
+      "sourceHandle": "context",
+      "targetHandle": "context"
+    },
+    {
+      "id": "e6",
+      "source": "conversational_formatter",
+      "target": "final_output",
+      "sourceHandle": "formatted_response",
+      "targetHandle": "data"
+    }
+  ],
+  "variables": {
+    "OPENAI_API_KEY": "test_openai_key",
+    "SESSION_ID": "test_session_123"
+  },
+  "created_at": "2025-08-05T12:00:00",
+  "updated_at": "2025-08-05T12:00:00"
+}

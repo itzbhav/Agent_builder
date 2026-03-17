@@ -1,0 +1,240 @@
+{
+  "title": "Database Setup Wizard",
+  "description": "Configure your database for conversation storage and analytics",
+  "steps": [
+    {
+      "id": "choose_purpose",
+      "title": "What do you want to store?",
+      "type": "radio",
+      "options": [
+        {
+          "value": "conversations",
+          "label": "User Conversations",
+          "description": "Store user messages and AI responses for memory and analytics",
+          "recommended": true
+        },
+        {
+          "value": "analytics",
+          "label": "Performance Analytics",
+          "description": "Track tool usage, execution times, and costs"
+        },
+        {
+          "value": "both",
+          "label": "Both Conversations & Analytics",
+          "description": "Complete data storage solution"
+        }
+      ]
+    },
+    {
+      "id": "choose_database",
+      "title": "Choose your database",
+      "type": "radio",
+      "conditional": true,
+      "options": [
+        {
+          "value": "sqlite",
+          "label": "SQLite (Recommended for beginners)",
+          "description": "File-based database, no setup required",
+          "pros": [
+            "No installation",
+            "Zero configuration",
+            "Perfect for development"
+          ],
+          "cons": [
+            "Limited concurrent users",
+            "Single file storage"
+          ],
+          "difficulty": "beginner"
+        },
+        {
+          "value": "postgresql",
+          "label": "PostgreSQL",
+          "description": "Professional database for production use",
+          "pros": [
+            "Highly scalable",
+            "Advanced features",
+            "Excellent performance"
+          ],
+          "cons": [
+            "Requires server setup",
+            "More complex configuration"
+          ],
+          "difficulty": "intermediate"
+        },
+        {
+          "value": "mysql",
+          "label": "MySQL",
+          "description": "Popular database for web applications",
+          "pros": [
+            "Widely supported",
+            "Good performance",
+            "Enterprise ready"
+          ],
+          "cons": [
+            "Requires server setup",
+            "License considerations"
+          ],
+          "difficulty": "intermediate"
+        },
+        {
+          "value": "existing",
+          "label": "Connect to Existing Database",
+          "description": "I already have a database I want to use",
+          "difficulty": "advanced"
+        }
+      ]
+    },
+    {
+      "id": "sqlite_config",
+      "title": "SQLite Configuration",
+      "type": "form",
+      "conditional": "database == 'sqlite'",
+      "fields": [
+        {
+          "name": "file_path",
+          "label": "Database File Path",
+          "type": "text",
+          "default": "storage/conversations.db",
+          "help": "Where to store your database file"
+        },
+        {
+          "name": "schema_type",
+          "label": "Schema Complexity",
+          "type": "radio",
+          "options": [
+            {
+              "value": "minimal",
+              "label": "Minimal - Just conversations",
+              "description": "Store user messages and responses only"
+            },
+            {
+              "value": "standard",
+              "label": "Standard - Full metadata",
+              "description": "Include tool usage, confidence scores, and analytics",
+              "recommended": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "postgres_config",
+      "title": "PostgreSQL Configuration",
+      "type": "form",
+      "conditional": "database == 'postgresql'",
+      "fields": [
+        {
+          "name": "host",
+          "label": "Database Host",
+          "type": "text",
+          "default": "localhost",
+          "required": true
+        },
+        {
+          "name": "port",
+          "label": "Port",
+          "type": "number",
+          "default": 5432,
+          "required": true
+        },
+        {
+          "name": "database",
+          "label": "Database Name",
+          "type": "text",
+          "required": true,
+          "help": "Database must already exist"
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "type": "password",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "existing_config",
+      "title": "Connect to Existing Database",
+      "type": "form",
+      "conditional": "database == 'existing'",
+      "fields": [
+        {
+          "name": "connection_string",
+          "label": "Connection String",
+          "type": "text",
+          "placeholder": "sqlite:///path/to/db.db or postgresql://user:pass@host/db",
+          "required": true,
+          "help": "Your database connection URL"
+        },
+        {
+          "name": "validate_schema",
+          "label": "Validate Schema",
+          "type": "checkbox",
+          "default": true,
+          "help": "Check if your database has the required tables"
+        }
+      ]
+    },
+    {
+      "id": "workflow_integration",
+      "title": "Workflow Integration",
+      "type": "info",
+      "content": {
+        "title": "How it works in your workflow",
+        "steps": [
+          {
+            "step": 1,
+            "title": "User Input Captured",
+            "description": "conversation_context node extracts user message"
+          },
+          {
+            "step": 2,
+            "title": "AI Processing",
+            "description": "Your workflow processes the request and generates a response"
+          },
+          {
+            "step": 3,
+            "title": "Response Generated",
+            "description": "conversational_formatter creates the AI response"
+          },
+          {
+            "step": 4,
+            "title": "Data Stored",
+            "description": "Database node automatically saves the complete conversation"
+          }
+        ],
+        "connections": [
+          "response_formatter \u2192 database_node",
+          "Database node stores both user message and AI response",
+          "Session tracking groups related conversations"
+        ]
+      }
+    }
+  ],
+  "completion": {
+    "title": "Database Setup Complete!",
+    "actions": [
+      {
+        "type": "add_node",
+        "label": "Add Database Node to Workflow",
+        "description": "Automatically add and configure the database node"
+      },
+      {
+        "type": "connect_nodes",
+        "label": "Connect to Response Formatter",
+        "description": "Create the connection to store conversations"
+      },
+      {
+        "type": "test_connection",
+        "label": "Test Database Connection",
+        "description": "Verify everything is working correctly"
+      }
+    ]
+  }
+}

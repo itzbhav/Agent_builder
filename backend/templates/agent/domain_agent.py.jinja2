@@ -1,0 +1,249 @@
+# Generated {{domain_title}} Agent - OrgGPT Remote Agent Compatible
+# Based on Jira Agent Architecture
+
+from flask import Flask, request, jsonify
+import os
+from {{package_name}}.config.agent_config import load_config
+from {{package_name}}.actions.action_executor import {{domain_class}}ActionExecutor
+{% for integration in integrations %}
+from {{package_name}}.utils.{{integration.name}}_client import {{integration.client_class}}
+{% endfor %}
+from datetime import datetime
+from {{package_name}}.base_agent import ADKAgent
+import types
+import openai
+import re
+import difflib
+import logging
+
+# Set up logging
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO)
+
+app = Flask(__name__)
+
+# Load config
+config = load_config()
+
+# Initialize core components
+action_executor = {{domain_class}}ActionExecutor()
+{% for integration in integrations %}
+{{integration.name}}_client = {{integration.client_class}}(
+    {% for param in integration.config_params %}
+    {{param.name}}=config['{{param.config_key}}'],
+    {% endfor %}
+)
+{% endfor %}
+
+# Generated intent aliasing: map natural language to registered tool names
+INTENT_ALIASES = {
+    {% for alias, action in intent_aliases.items() %}
+    "{{alias}}": "{{action}}",
+    {% endfor %}
+}
+
+class {{domain_class}}Agent(ADKAgent):
+    def __init__(self, config):
+        super().__init__(config)
+        self.action_executor = {{domain_class}}ActionExecutor()
+        {% for integration in integrations %}
+        self.{{integration.name}}_client = {{integration.client_class}}(
+            {% for param in integration.config_params %}
+            {{param.name}}=config['{{param.config_key}}'],
+            {% endfor %}
+        )
+        {% endfor %}
+        self.setup_tools()
+
+    def setup_tools(self):
+        """Setup tools following Jira agent pattern with enhanced features"""
+        # Helper to wrap sync executor methods as async
+        def make_async_tool(sync_func, client=None, accepts_context=False):
+            async def async_tool(*args, **kwargs):
+                return sync_func(*args, **kwargs, _client=client)
+            return async_tool
+
+        # Tool definitions for all supported actions
+        {% for tool in tools %}
+        tool_obj = types.SimpleNamespace(
+            name="{{tool.name}}",
+            description="{{tool.description}}",
+            accepts_context={{tool.accepts_context | default(False)}},
+            execute=make_async_tool(
+                lambda **kwargs: self.action_executor._handle_{{tool.name}}(
+                    {"action": "{{tool.name}}", "parameters": kwargs},
+                    {% if tool.integration %}self.{{tool.integration}}_client{% else %}None{% endif %}
+                ),
+                {% if tool.integration %}self.{{tool.integration}}_client{% else %}None{% endif %},
+                accepts_context={{tool.accepts_context | default(False)}}
+            )
+        )
+        
+        # Register with aliases if provided
+        aliases = [
+            {% for alias in tool.aliases | default([]) %}"{{alias}}"{% if not loop.last %}, {% endif %}{% endfor %}
+        ]
+        self.register_tool(tool_obj, aliases=aliases)
+        {% endfor %}
+
+    async def extract_intent(self, user_input):
+        """Extract intent with LLM + alias mapping (Jira agent pattern)"""
+        # Handle structured input
+        if isinstance(user_input, dict):
+            action = user_input.get('action')
+            # Apply intent aliasing
+            action = INTENT_ALIASES.get(action, action)
+            return {
+                'action': action,
+                'parameters': user_input.get('parameters', {}),
+                'confidence': 1.0
+            }
+
+        # Handle natural language input with LLM
+        if not self.config.get('OPENAI_API_KEY'):
+            # Fallback to pattern matching if no OpenAI key
+            return self._pattern_based_intent_extraction(user_input)
+
+        try:
+            client = openai.OpenAI(api_key=self.config.get('OPENAI_API_KEY'))
+            
+            available_actions = list(self.tools.keys())
+            action_descriptions = [f"- {tool.name}: {tool.description}" for tool in self.tools.values()]
+            
+            system_prompt = f"""You are a {{'{{domain_title}}'}} assistant. 
+Available actions:
+{chr(10).join(action_descriptions)}
+
+Extract the action(s) and parameters from user input. 
+
+For SINGLE actions, respond with:
+{"action": "action_name", "parameters": {"param1": "value1"}, "confidence": 0.9}
+
+For MULTIPLE actions that should be performed in sequence, respond with:
+{"actions": [{"action": "action1", "parameters": {}}, {"action": "action2", "parameters": {}}], "confidence": 0.9}
+
+If parameters from previous actions should be used, include:
+{"action": "action_name", "parameters": {"from_previous": true, "field": "issue_key"}, "confidence": 0.9}
+
+If no clear action matches, use "unknown" as action with confidence 0.0."""
+
+            messages = [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_input}
+            ]
+            
+            response = client.chat.completions.create(
+                model="gpt-3.5-turbo",
+                messages=messages,
+                temperature=0.1,
+                max_tokens=200
+            )
+            
+            # Parse LLM response
+            import json
+            try:
+                result = json.loads(response.choices[0].message.content)
+                # Apply intent aliasing
+                action = INTENT_ALIASES.get(result.get('action'), result.get('action'))
+                return {
+                    'action': action,
+                    'parameters': result.get('parameters', {}),
+                    'confidence': result.get('confidence', 0.8)
+                }
+            except (json.JSONDecodeError, KeyError):
+                logger.warning(f"Failed to parse LLM response: {response.choices[0].message.content}")
+                return self._pattern_based_intent_extraction(user_input)
+                
+        except Exception as e:
+            logger.error(f"LLM intent extraction failed: {e}")
+            return self._pattern_based_intent_extraction(user_input)
+
+    def _pattern_based_intent_extraction(self, user_input):
+        """Fallback pattern-based intent extraction"""
+        user_input_lower = user_input.lower()
+        
+        # Check intent aliases for pattern matches
+        for alias, action in INTENT_ALIASES.items():
+            if alias.lower() in user_input_lower:
+                return {
+                    'action': action,
+                    'parameters': {},  # Would need more sophisticated parameter extraction
+                    'confidence': 0.6
+                }
+        
+        return {
+            'action': 'unknown',
+            'parameters': {'user_input': user_input},
+            'confidence': 0.0
+        }
+
+    # The handle_user_input method is now inherited from the enhanced base class
+    # It supports multi-action execution and context chaining automatically
+
+# Initialize the agent
+agent = {{domain_class}}Agent(config)
+
+# Flask endpoints (OrgGPT compatible)
+@app.route('/health', methods=['GET'])
+def health():
+    """Health check endpoint"""
+    return jsonify({
+        'status': 'healthy',
+        'agent': {
+            'name': '{{agent_name}}',
+            'domain': '{{domain_name}}', 
+            'version': '{{version}}',
+            'description': '{{agent_description}}'
+        },
+        'integrations': [{% for integration in integrations %}'{{integration.name}}'{% if not loop.last %}, {% endif %}{% endfor %}],
+        'tools': len(agent.tools)
+    })
+
+@app.route('/discovery', methods=['GET'])  
+def discovery():
+    """Discovery endpoint for OrgGPT"""
+    capabilities = []
+    for tool_name, tool in agent.tools.items():
+        capabilities.append({
+            'name': tool_name,
+            'description': tool.description
+        })
+    
+    return jsonify({
+        'agent_name': '{{agent_name}}',
+        'domain': '{{domain_name}}',
+        'version': '{{version}}', 
+        'description': '{{agent_description}}',
+        'capabilities': capabilities,
+        'integrations': [{% for integration in integrations %}'{{integration.name}}'{% if not loop.last %}, {% endif %}{% endfor %}]
+    })
+
+@app.route('/process', methods=['POST'])
+async def process_request():
+    """Main processing endpoint (OrgGPT compatible)"""
+    try:
+        data = request.get_json()
+        if not data:
+            return jsonify({
+                "success": False,
+                "error": "No JSON data provided",
+                "response": "Please provide valid JSON input."
+            }), 400
+            
+        user_input = data.get('message') or data.get('input') or data
+        
+        # Process the request
+        result = await agent.handle_user_input(user_input)
+        
+        return jsonify(result)
+        
+    except Exception as e:
+        logger.error(f"Error in process_request: {e}")
+        return jsonify({
+            "success": False,
+            "error": str(e),
+            "response": f"I encountered an error processing your request: {str(e)}"
+        }), 500
+
+if __name__ == '__main__':
+    app.run(debug=True, host='0.0.0.0', port=5000)

@@ -1,0 +1,162 @@
+{
+  "id": "test-error-handling-flow",
+  "name": "Error Handling Test Flow",
+  "description": "Test error handling and recovery mechanisms",
+  "nodes": [
+    {
+      "id": "start_endpoint",
+      "type": "http_endpoint",
+      "position": {
+        "x": 50,
+        "y": 200
+      },
+      "data": {
+        "label": "Start",
+        "config": {
+          "path": "/error-test",
+          "method": "POST"
+        }
+      }
+    },
+    {
+      "id": "risky_operation",
+      "type": "generic_api",
+      "position": {
+        "x": 550,
+        "y": 150
+      },
+      "data": {
+        "label": "Risky API Call",
+        "config": {
+          "base_url": "https://httpbin.org",
+          "method": "GET",
+          "endpoint": "/status/500",
+          "timeout": 5000,
+          "retry_attempts": 1
+        }
+      }
+    },
+    {
+      "id": "success_handler",
+      "type": "map_data",
+      "position": {
+        "x": 800,
+        "y": 100
+      },
+      "data": {
+        "label": "Success Handler",
+        "config": {
+          "mapping": {
+            "status": "success",
+            "message": "Operation completed successfully",
+            "data": "{{input}}"
+          },
+          "mode": "template"
+        }
+      }
+    },
+    {
+      "id": "error_context",
+      "type": "error_context",
+      "position": {
+        "x": 800,
+        "y": 250
+      },
+      "data": {
+        "label": "Error Context",
+        "config": {
+          "include_trace": true,
+          "extract_api_errors": true,
+          "user_friendly_mode": true,
+          "error_templates": {
+            "api_error": "API request failed: {{message}}",
+            "timeout_error": "Request timed out: {{message}}",
+            "network_error": "Network error occurred: {{message}}"
+          }
+        }
+      }
+    },
+    {
+      "id": "fallback_response",
+      "type": "map_data",
+      "position": {
+        "x": 1050,
+        "y": 250
+      },
+      "data": {
+        "label": "Fallback Response",
+        "config": {
+          "mapping": {
+            "status": "fallback",
+            "message": "Using fallback response due to error",
+            "error_details": "{{input}}"
+          },
+          "mode": "template"
+        }
+      }
+    },
+    {
+      "id": "final_output",
+      "type": "response",
+      "position": {
+        "x": 1300,
+        "y": 200
+      },
+      "data": {
+        "label": "Final Output",
+        "config": {
+          "format": "json",
+          "template": "{\"status\": \"error_handled\", \"message\": \"{{error.message}}\", \"details\": \"Error handling workflow completed\", \"error_status\": \"{{error.status}}\"}",
+          "status_code": 200
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "start_endpoint",
+      "target": "risky_operation",
+      "sourceHandle": "request",
+      "targetHandle": "trigger"
+    },
+    {
+      "id": "e2",
+      "source": "risky_operation",
+      "target": "success_handler",
+      "sourceHandle": "response",
+      "targetHandle": "input"
+    },
+    {
+      "id": "e3",
+      "source": "risky_operation",
+      "target": "error_context",
+      "sourceHandle": "error",
+      "targetHandle": "error"
+    },
+    {
+      "id": "e4",
+      "source": "error_context",
+      "target": "fallback_response",
+      "sourceHandle": "error_response",
+      "targetHandle": "input"
+    },
+    {
+      "id": "e5",
+      "source": "success_handler",
+      "target": "final_output",
+      "sourceHandle": "output",
+      "targetHandle": "data"
+    },
+    {
+      "id": "e6",
+      "source": "fallback_response",
+      "target": "final_output",
+      "sourceHandle": "output",
+      "targetHandle": "data"
+    }
+  ],
+  "variables": {},
+  "created_at": "2025-08-05T12:00:00",
+  "updated_at": "2025-08-05T12:00:00"
+}

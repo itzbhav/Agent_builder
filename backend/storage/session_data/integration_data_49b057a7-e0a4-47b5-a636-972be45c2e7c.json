@@ -1,0 +1,299 @@
+[
+  {
+    "success": true,
+    "operation": "list_users",
+    "data": {
+      "object": "list",
+      "results": [
+        {
+          "object": "user",
+          "id": "239d872b-594c-8154-93ad-00021ab2c466",
+          "name": "Bhava",
+          "avatar_url": "https://s3-us-west-2.amazonaws.com/public.notion-static.com/d806a95b-ce3e-40f3-861c-fe5503ca742c/download.jpg",
+          "type": "person",
+          "person": {
+            "email": "bhavatharini.c@quantaops.com"
+          }
+        },
+        {
+          "object": "user",
+          "id": "239d872b-594c-81cc-89cb-00021d78779e",
+          "name": "priya.k@quantaops.com",
+          "avatar_url": null,
+          "type": "person",
+          "person": {
+            "email": "priya.k@quantaops.com"
+          }
+        },
+        {
+          "object": "user",
+          "id": "23ad872b-594c-81f7-8257-0002f0acb92b",
+          "name": "Roshan Varghese",
+          "avatar_url": null,
+          "type": "person",
+          "person": {
+            "email": "roshan.v@quantaops.com"
+          }
+        },
+        {
+          "object": "user",
+          "id": "cc186215-5081-43ac-b592-92029d2e4c97",
+          "name": "nAgent",
+          "avatar_url": null,
+          "type": "bot",
+          "bot": {}
+        },
+        {
+          "object": "user",
+          "id": "03367f39-361f-4fab-a694-ba51b1945459",
+          "name": "AgentBuilder",
+          "avatar_url": null,
+          "type": "bot",
+          "bot": {
+            "owner": {
+              "type": "workspace",
+              "workspace": true
+            },
+            "workspace_name": "Bhava\u2019s Workspace",
+            "workspace_limits": {
+              "max_file_upload_size_in_bytes": 5242880
+            }
+          }
+        }
+      ],
+      "next_cursor": null,
+      "has_more": false,
+      "type": "user",
+      "user": {},
+      "request_id": "6c70df7d-78d8-444d-9dcf-a48905056600"
+    },
+    "status_code": 200,
+    "url": "https://api.notion.com/v1/users",
+    "method": "GET",
+    "stored_at": "2025-09-16T10:26:01.205170"
+  },
+  {
+    "success": true,
+    "operation": "list_payments",
+    "data": {
+      "entity": "collection",
+      "count": 2,
+      "items": [
+        {
+          "id": "pay_R772aPWBCDVgK0",
+          "entity": "payment",
+          "amount": 5140,
+          "currency": "INR",
+          "status": "captured",
+          "order_id": "order_R76yQ5ldhSqVn1",
+          "invoice_id": null,
+          "international": true,
+          "method": "card",
+          "amount_refunded": 0,
+          "refund_status": null,
+          "captured": true,
+          "description": "#R76ozIywpfNLuA",
+          "card_id": "card_R772c5zGl7l8fR",
+          "card": {
+            "id": "card_R772c5zGl7l8fR",
+            "entity": "card",
+            "name": "Test User",
+            "last4": "1111",
+            "network": "Visa",
+            "type": "debit",
+            "issuer": null,
+            "international": true,
+            "emi": false,
+            "sub_type": "consumer",
+            "token_iin": null
+          },
+          "bank": null,
+          "wallet": null,
+          "vpa": null,
+          "email": "bhavatharini.cs@gmail.com",
+          "contact": "+917418445928",
+          "token_id": "token_R770kSQU5eNquW",
+          "notes": {
+            "test_batch": "complete_testing"
+          },
+          "fee": 140,
+          "tax": 0,
+          "error_code": null,
+          "error_description": null,
+          "error_source": null,
+          "error_step": null,
+          "error_reason": null,
+          "acquirer_data": {
+            "auth_code": "698939"
+          },
+          "created_at": 1755588918
+        },
+        {
+          "id": "pay_R770jKOZz8ElS6",
+          "entity": "payment",
+          "amount": 5140,
+          "currency": "INR",
+          "status": "failed",
+          "order_id": "order_R76yQ5ldhSqVn1",
+          "invoice_id": null,
+          "international": true,
+          "method": "card",
+          "amount_refunded": 0,
+          "refund_status": null,
+          "captured": false,
+          "description": "#R76ozIywpfNLuA",
+          "card_id": "card_R770kFqOG0od19",
+          "card": {
+            "id": "card_R770kFqOG0od19",
+            "entity": "card",
+            "name": "Test User",
+            "last4": "1111",
+            "network": "Visa",
+            "type": "debit",
+            "issuer": null,
+            "international": true,
+            "emi": false,
+            "sub_type": "consumer",
+            "token_iin": null
+          },
+          "bank": null,
+          "wallet": null,
+          "vpa": null,
+          "email": "bhavatharini.cs@gmail.com",
+          "contact": "+917418445928",
+          "token_id": "token_R770kSQU5eNquW",
+          "notes": {
+            "test_batch": "complete_testing"
+          },
+          "fee": 140,
+          "tax": null,
+          "error_code": "BAD_REQUEST_ERROR",
+          "error_description": "Your payment has been cancelled. Try again or complete the payment later.",
+          "error_source": "customer",
+          "error_step": "payment_authentication",
+          "error_reason": "payment_cancelled",
+          "acquirer_data": {
+            "auth_code": null
+          },
+          "created_at": 1755588811
+        }
+      ]
+    },
+    "status_code": 200,
+    "url": "https://api.razorpay.com/v1/payments",
+    "method": "GET",
+    "stored_at": "2025-09-16T10:26:33.987120"
+  },
+  {
+    "success": true,
+    "operation": "list_payments",
+    "data": {
+      "entity": "collection",
+      "count": 2,
+      "items": [
+        {
+          "id": "pay_R772aPWBCDVgK0",
+          "entity": "payment",
+          "amount": 5140,
+          "currency": "INR",
+          "status": "captured",
+          "order_id": "order_R76yQ5ldhSqVn1",
+          "invoice_id": null,
+          "international": true,
+          "method": "card",
+          "amount_refunded": 0,
+          "refund_status": null,
+          "captured": true,
+          "description": "#R76ozIywpfNLuA",
+          "card_id": "card_R772c5zGl7l8fR",
+          "card": {
+            "id": "card_R772c5zGl7l8fR",
+            "entity": "card",
+            "name": "Test User",
+            "last4": "1111",
+            "network": "Visa",
+            "type": "debit",
+            "issuer": null,
+            "international": true,
+            "emi": false,
+            "sub_type": "consumer",
+            "token_iin": null
+          },
+          "bank": null,
+          "wallet": null,
+          "vpa": null,
+          "email": "bhavatharini.cs@gmail.com",
+          "contact": "+917418445928",
+          "token_id": "token_R770kSQU5eNquW",
+          "notes": {
+            "test_batch": "complete_testing"
+          },
+          "fee": 140,
+          "tax": 0,
+          "error_code": null,
+          "error_description": null,
+          "error_source": null,
+          "error_step": null,
+          "error_reason": null,
+          "acquirer_data": {
+            "auth_code": "698939"
+          },
+          "created_at": 1755588918
+        },
+        {
+          "id": "pay_R770jKOZz8ElS6",
+          "entity": "payment",
+          "amount": 5140,
+          "currency": "INR",
+          "status": "failed",
+          "order_id": "order_R76yQ5ldhSqVn1",
+          "invoice_id": null,
+          "international": true,
+          "method": "card",
+          "amount_refunded": 0,
+          "refund_status": null,
+          "captured": false,
+          "description": "#R76ozIywpfNLuA",
+          "card_id": "card_R770kFqOG0od19",
+          "card": {
+            "id": "card_R770kFqOG0od19",
+            "entity": "card",
+            "name": "Test User",
+            "last4": "1111",
+            "network": "Visa",
+            "type": "debit",
+            "issuer": null,
+            "international": true,
+            "emi": false,
+            "sub_type": "consumer",
+            "token_iin": null
+          },
+          "bank": null,
+          "wallet": null,
+          "vpa": null,
+          "email": "bhavatharini.cs@gmail.com",
+          "contact": "+917418445928",
+          "token_id": "token_R770kSQU5eNquW",
+          "notes": {
+            "test_batch": "complete_testing"
+          },
+          "fee": 140,
+          "tax": null,
+          "error_code": "BAD_REQUEST_ERROR",
+          "error_description": "Your payment has been cancelled. Try again or complete the payment later.",
+          "error_source": "customer",
+          "error_step": "payment_authentication",
+          "error_reason": "payment_cancelled",
+          "acquirer_data": {
+            "auth_code": null
+          },
+          "created_at": 1755588811
+        }
+      ]
+    },
+    "status_code": 200,
+    "url": "https://api.razorpay.com/v1/payments",
+    "method": "GET",
+    "stored_at": "2025-09-16T10:26:33.987892"
+  }
+]

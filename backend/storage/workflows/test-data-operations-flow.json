@@ -1,0 +1,157 @@
+{
+  "id": "test-data-operations-flow",
+  "name": "Data Operations Test Flow",
+  "description": "Test data processing nodes: map, filter, aggregate, loop",
+  "nodes": [
+    {
+      "id": "http_start",
+      "type": "http_endpoint",
+      "position": {
+        "x": 50,
+        "y": 200
+      },
+      "data": {
+        "label": "Data Input",
+        "config": {
+          "path": "/data-ops",
+          "method": "POST",
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    },
+    {
+      "id": "data_mapper", 
+      "type": "map_data",
+      "position": {
+        "x": 300,
+        "y": 200
+      },
+      "data": {
+        "label": "Map Data",
+        "config": {
+          "mapping": {
+            "items": "{{input.data.items}}",
+            "message": "{{input.message}}",
+            "timestamp": "{{timestamp}}"
+          },
+          "mode": "template",
+          "keep_unmapped": true
+        }
+      }
+    },
+    {
+      "id": "data_filter",
+      "type": "filter", 
+      "position": {
+        "x": 550,
+        "y": 200
+      },
+      "data": {
+        "label": "Filter Data",
+        "config": {
+          "condition": "item.value > 10",
+          "mode": "include"
+        }
+      }
+    },
+    {
+      "id": "loop_processor",
+      "type": "loop",
+      "position": {
+        "x": 800,
+        "y": 200
+      },
+      "data": {
+        "label": "Process Loop",
+        "config": {
+          "loop_type": "foreach",
+          "max_iterations": 100,
+          "break_on_error": false
+        }
+      }
+    },
+    {
+      "id": "aggregator",
+      "type": "aggregate",
+      "position": {
+        "x": 1050, 
+        "y": 200
+      },
+      "data": {
+        "label": "Aggregate Results",
+        "config": {
+          "operations": [
+            {
+              "field": "value",
+              "operation": "sum",
+              "output_field": "total_value"
+            },
+            {
+              "field": "value", 
+              "operation": "count",
+              "output_field": "count"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "final_response",
+      "type": "response",
+      "position": {
+        "x": 1300,
+        "y": 200
+      },
+      "data": {
+        "label": "Results",
+        "config": {
+          "format": "json",
+          "template": "Data processing completed successfully! Results: {{data}}",
+          "status_code": 200
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "http_start",
+      "target": "data_mapper",
+      "sourceHandle": "request",
+      "targetHandle": "input"
+    },
+    {
+      "id": "e2", 
+      "source": "data_mapper",
+      "target": "data_filter",
+      "sourceHandle": "output",
+      "targetHandle": "items"
+    },
+    {
+      "id": "e3",
+      "source": "data_filter", 
+      "target": "loop_processor",
+      "sourceHandle": "filtered",
+      "targetHandle": "items"
+    },
+    {
+      "id": "e4",
+      "source": "loop_processor",
+      "target": "aggregator", 
+      "sourceHandle": "completed",
+      "targetHandle": "items"
+    },
+    {
+      "id": "e5",
+      "source": "aggregator",
+      "target": "final_response",
+      "sourceHandle": "result", 
+      "targetHandle": "data"
+    }
+  ],
+  "variables": {},
+  "created_at": "2025-08-05T12:30:00",
+  "updated_at": "2025-08-05T12:30:00"
+}

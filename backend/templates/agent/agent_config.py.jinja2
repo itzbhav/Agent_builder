@@ -1,0 +1,80 @@
+# Generated Agent Configuration
+# Based on Jira Agent Configuration Pattern
+
+import os
+from typing import Dict, Any
+
+def load_config() -> Dict[str, Any]:
+    """
+    Load agent configuration from environment variables.
+    Follows Jira agent configuration pattern for consistency.
+    """
+    config = {
+        # Agent metadata
+        'AGENT_NAME': '{{agent_name}}',
+        'AGENT_DOMAIN': '{{domain_name}}',
+        'AGENT_VERSION': '{{version}}',
+        'AGENT_DESCRIPTION': '{{agent_description}}',
+        
+        # LLM Configuration (optional)
+        'OPENAI_API_KEY': os.getenv('OPENAI_API_KEY'),
+        'OPENAI_MODEL': os.getenv('OPENAI_MODEL', 'gpt-3.5-turbo'),
+        
+        {% for integration in integrations %}
+        # {{integration.title}} Integration
+        {% for param in integration.config_params %}
+        '{{param.config_key}}': os.getenv('{{param.env_var}}', '{{param.default or ""}}'),
+        {% endfor %}
+        {% endfor %}
+        
+        # Logging configuration
+        'LOG_LEVEL': os.getenv('LOG_LEVEL', 'INFO'),
+        'LOG_FORMAT': os.getenv('LOG_FORMAT', '%(asctime)s - %(name)s - %(levelname)s - %(message)s'),
+        
+        # Server configuration
+        'PORT': int(os.getenv('PORT', 5000)),
+        'HOST': os.getenv('HOST', '0.0.0.0'),
+        'DEBUG': os.getenv('DEBUG', 'False').lower() == 'true',
+        
+        # Security configuration
+        'SECRET_KEY': os.getenv('SECRET_KEY', 'your-secret-key-here'),
+        'CORS_ENABLED': os.getenv('CORS_ENABLED', 'True').lower() == 'true',
+        
+        # Agent-specific configuration
+        {% for config_item in custom_config %}
+        '{{config_item.key}}': os.getenv('{{config_item.env_var}}', '{{config_item.default}}'),
+        {% endfor %}
+    }
+    
+    # Validate required configuration
+    required_keys = [
+        {% for integration in integrations %}
+        {% for param in integration.config_params %}
+        {% if param.required %}
+        '{{param.config_key}}',
+        {% endif %}
+        {% endfor %}
+        {% endfor %}
+    ]
+    
+    missing_keys = [key for key in required_keys if not config.get(key)]
+    if missing_keys:
+        raise ValueError(f"Missing required configuration: {', '.join(missing_keys)}")
+    
+    return config
+
+# Configuration validation
+def validate_config(config: Dict[str, Any]) -> bool:
+    """Validate configuration values"""
+    try:
+        {% for integration in integrations %}
+        # Validate {{integration.title}} configuration
+        {% if integration.validation %}
+        {{integration.validation | indent(8)}}
+        {% endif %}
+        {% endfor %}
+        
+        return True
+    except Exception as e:
+        print(f"Configuration validation failed: {e}")
+        return False

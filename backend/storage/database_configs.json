@@ -1,0 +1,14 @@
+{
+  "sqlite_default": {
+    "provider": "sqlite",
+    "enabled": true,
+    "file_path": "storage/conversations.db",
+    "schema_type": "standard"
+  },
+  "sqlite_test": {
+    "provider": "sqlite",
+    "enabled": true,
+    "file_path": "storage/test_enhanced.db",
+    "schema_type": "standard"
+  }
+}

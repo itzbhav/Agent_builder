@@ -1,0 +1,94 @@
+{
+  "database_health_check": {
+    "title": "Database Health Check",
+    "description": "Monitor your database connection and performance",
+    "components": [
+      {
+        "type": "status_indicator",
+        "label": "Connection Status",
+        "api_endpoint": "/api/database/health",
+        "refresh_interval": 30000
+      },
+      {
+        "type": "metrics_cards",
+        "metrics": [
+          {
+            "label": "Total Conversations",
+            "query": "SELECT COUNT(*) FROM conversations",
+            "icon": "\ud83d\udcac"
+          },
+          {
+            "label": "Sessions Today",
+            "query": "SELECT COUNT(DISTINCT session_id) FROM conversations WHERE DATE(timestamp) = DATE('now')",
+            "icon": "\ud83d\udc65"
+          },
+          {
+            "label": "Avg Response Time",
+            "query": "SELECT AVG(json_extract(metadata, '$.execution_time')) FROM conversations WHERE timestamp > datetime('now', '-24 hours')",
+            "icon": "\u26a1",
+            "format": "duration"
+          }
+        ]
+      },
+      {
+        "type": "recent_conversations",
+        "title": "Recent Conversations",
+        "query": "SELECT session_id, user_message, assistant_response, timestamp FROM conversations ORDER BY timestamp DESC LIMIT 10",
+        "columns": [
+          "Session",
+          "User",
+          "Assistant",
+          "Time"
+        ]
+      }
+    ]
+  },
+  "schema_validator": {
+    "title": "Schema Validation",
+    "description": "Ensure your database schema is correct",
+    "components": [
+      {
+        "type": "validation_results",
+        "checks": [
+          {
+            "name": "conversations_table_exists",
+            "description": "Conversations table exists",
+            "query": "SELECT name FROM sqlite_master WHERE type='table' AND name='conversations'"
+          },
+          {
+            "name": "required_columns_exist",
+            "description": "All required columns present",
+            "expected_columns": [
+              "id",
+              "session_id",
+              "user_message",
+              "assistant_response",
+              "timestamp"
+            ]
+          },
+          {
+            "name": "indices_created",
+            "description": "Performance indices exist",
+            "expected_indices": [
+              "idx_session_id",
+              "idx_timestamp"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "schema_migration",
+        "title": "Schema Updates",
+        "description": "Update your database schema if needed",
+        "migration_scripts": {
+          "add_importance_column": "ALTER TABLE conversations ADD COLUMN importance REAL DEFAULT 0.5",
+          "add_embedding_id_column": "ALTER TABLE conversations ADD COLUMN embedding_id TEXT",
+          "create_indices": [
+            "CREATE INDEX IF NOT EXISTS idx_session_id ON conversations(session_id)",
+            "CREATE INDEX IF NOT EXISTS idx_timestamp ON conversations(timestamp)"
+          ]
+        }
+      }
+    ]
+  }
+}

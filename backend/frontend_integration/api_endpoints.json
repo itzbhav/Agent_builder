@@ -1,0 +1,63 @@
+{
+  "/api/database/presets": {
+    "method": "GET",
+    "description": "Get available database node presets",
+    "response": "List of pre-configured database node templates"
+  },
+  "/api/database/validate-connection": {
+    "method": "POST",
+    "description": "Validate database connection parameters",
+    "parameters": {
+      "db_type": "string",
+      "connection_string": "string"
+    },
+    "response": {
+      "valid": "boolean",
+      "error": "string",
+      "schema_valid": "boolean",
+      "suggestions": [
+        "string"
+      ]
+    }
+  },
+  "/api/database/setup-schema": {
+    "method": "POST",
+    "description": "Automatically create database schema",
+    "parameters": {
+      "db_type": "string",
+      "connection_string": "string",
+      "schema_type": "string"
+    },
+    "response": {
+      "success": "boolean",
+      "tables_created": [
+        "string"
+      ],
+      "indices_created": [
+        "string"
+      ]
+    }
+  },
+  "/api/database/health": {
+    "method": "GET",
+    "description": "Get database health and statistics",
+    "response": {
+      "connection_status": "string",
+      "total_conversations": "number",
+      "recent_activity": "object"
+    }
+  },
+  "/api/database/test-query": {
+    "method": "POST",
+    "description": "Test a database query safely",
+    "parameters": {
+      "connection_string": "string",
+      "query": "string"
+    },
+    "response": {
+      "success": "boolean",
+      "rows_affected": "number",
+      "sample_data": "array"
+    }
+  }
+}

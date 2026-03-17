@@ -1,0 +1,325 @@
+{
+  "id": "6498fe59-8c11-430b-9014-ac3002b8d0e6",
+  "name": "Razorpay Payment Agent",
+  "description": "AI agent for processing Razorpay payments and managing transactions",
+  "nodes": [
+    {
+      "id": "http_endpoint",
+      "type": "http_endpoint",
+      "position": {
+        "x": 100,
+        "y": 300
+      },
+      "data": {
+        "label": "Payment Endpoint",
+        "config": {
+          "path": "/razorpay/process",
+          "method": "POST"
+        }
+      }
+    },
+    {
+      "id": "context_manager",
+      "type": "context_manager",
+      "position": {
+        "x": 350,
+        "y": 300
+      },
+      "data": {
+        "label": "Context Manager",
+        "config": {
+          "context_window_size": 10,
+          "entity_extraction": true
+        }
+      }
+    },
+    {
+      "id": "intent_processor",
+      "type": "llm_intent_processor",
+      "position": {
+        "x": 600,
+        "y": 300
+      },
+      "data": {
+        "label": "Intent Extraction",
+        "config": {
+          "temperature": 0.3,
+          "confidence_threshold": 0.8,
+          "system_prompt": "Analyze the payment request and determine the appropriate Razorpay operation.",
+          "available_tools": [
+            {
+              "name": "get_orders",
+              "description": "Retrieve order details from Razorpay"
+            },
+            {
+              "name": "get_payments",
+              "description": "Get payment information"
+            },
+            {
+              "name": "get_invoices",
+              "description": "Fetch invoice details"
+            },
+            {
+              "name": "create_refund",
+              "description": "Process a refund request"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "intent_router",
+      "type": "intent_router",
+      "position": {
+        "x": 850,
+        "y": 300
+      },
+      "data": {
+        "label": "Route to Operation",
+        "config": {
+          "routing_mode": "direct_tool",
+          "routes": {}
+        }
+      }
+    },
+    {
+      "id": "razorpay_orders",
+      "type": "razorpay_integration",
+      "position": {
+        "x": 1100,
+        "y": 200
+      },
+      "data": {
+        "label": "Get Orders",
+        "config": {
+          "operation": "get_orders",
+          "retry_attempts": 3,
+          "timeout_seconds": 30
+        }
+      }
+    },
+    {
+      "id": "razorpay_payments",
+      "type": "razorpay_integration",
+      "position": {
+        "x": 1100,
+        "y": 300
+      },
+      "data": {
+        "label": "Get Payments",
+        "config": {
+          "operation": "get_payments",
+          "retry_attempts": 3,
+          "timeout_seconds": 30
+        }
+      }
+    },
+    {
+      "id": "razorpay_invoices",
+      "type": "razorpay_integration",
+      "position": {
+        "x": 1100,
+        "y": 400
+      },
+      "data": {
+        "label": "Get Invoices",
+        "config": {
+          "operation": "get_invoices",
+          "retry_attempts": 3,
+          "timeout_seconds": 30
+        }
+      }
+    },
+    {
+      "id": "razorpay_refunds",
+      "type": "razorpay_integration",
+      "position": {
+        "x": 1100,
+        "y": 500
+      },
+      "data": {
+        "label": "Create Refund",
+        "config": {
+          "operation": "create_refund",
+          "retry_attempts": 3,
+          "timeout_seconds": 30
+        }
+      }
+    },
+    {
+      "id": "error_handler",
+      "type": "error_context",
+      "position": {
+        "x": 1350,
+        "y": 350
+      },
+      "data": {
+        "label": "Error Handler",
+        "config": {
+          "include_trace": false,
+          "extract_api_errors": true,
+          "user_friendly_mode": true
+        }
+      }
+    },
+    {
+      "id": "response_formatter",
+      "type": "response_formatter",
+      "position": {
+        "x": 1600,
+        "y": 300
+      },
+      "data": {
+        "label": "Format Response",
+        "config": {
+          "format": "json",
+          "template": "enhanced_adk",
+          "status_code": 200
+        }
+      }
+    },
+    {
+      "id": "analytics_tracker",
+      "type": "database",
+      "position": {
+        "x": 1850,
+        "y": 300
+      },
+      "data": {
+        "label": "Analytics Tracker",
+        "config": {
+          "provider": "sqlite_default",
+          "db_type": "sqlite",
+          "connection_string": "storage/conversations.db",
+          "operation": "store_analytics",
+          "query": "INSERT INTO conversations (session_id, user_message, assistant_response, metadata, timestamp, importance) VALUES ('{{session_id}}', '{{user_message}}', '{{assistant_response}}', '{{metadata}}', CURRENT_TIMESTAMP, {{importance}})"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "http_endpoint",
+      "target": "context_manager",
+      "sourceHandle": "request",
+      "targetHandle": "context"
+    },
+    {
+      "id": "e2",
+      "source": "context_manager",
+      "target": "intent_processor",
+      "sourceHandle": "updated_context",
+      "targetHandle": "user_input"
+    },
+    {
+      "id": "e3",
+      "source": "intent_processor",
+      "target": "intent_router",
+      "sourceHandle": "intent",
+      "targetHandle": "intent"
+    },
+    {
+      "id": "e4",
+      "source": "intent_router",
+      "target": "razorpay_orders",
+      "sourceHandle": "routed_actions",
+      "targetHandle": "trigger"
+    },
+    {
+      "id": "e5",
+      "source": "intent_router",
+      "target": "razorpay_payments",
+      "sourceHandle": "routed_actions",
+      "targetHandle": "trigger"
+    },
+    {
+      "id": "e6",
+      "source": "intent_router",
+      "target": "razorpay_invoices",
+      "sourceHandle": "routed_actions",
+      "targetHandle": "trigger"
+    },
+    {
+      "id": "e7",
+      "source": "intent_router",
+      "target": "razorpay_refunds",
+      "sourceHandle": "routed_actions",
+      "targetHandle": "trigger"
+    },
+    {
+      "id": "e8",
+      "source": "razorpay_orders",
+      "target": "error_handler",
+      "sourceHandle": "result",
+      "targetHandle": "original_input"
+    },
+    {
+      "id": "e9",
+      "source": "razorpay_payments",
+      "target": "error_handler",
+      "sourceHandle": "result",
+      "targetHandle": "original_input"
+    },
+    {
+      "id": "e10",
+      "source": "razorpay_invoices",
+      "target": "error_handler",
+      "sourceHandle": "result",
+      "targetHandle": "original_input"
+    },
+    {
+      "id": "e11",
+      "source": "razorpay_refunds",
+      "target": "error_handler",
+      "sourceHandle": "result",
+      "targetHandle": "original_input"
+    },
+    {
+      "id": "e12",
+      "source": "razorpay_orders",
+      "target": "error_handler",
+      "sourceHandle": "error",
+      "targetHandle": "error"
+    },
+    {
+      "id": "e13",
+      "source": "razorpay_payments",
+      "target": "error_handler",
+      "sourceHandle": "error",
+      "targetHandle": "error"
+    },
+    {
+      "id": "e14",
+      "source": "razorpay_invoices",
+      "target": "error_handler",
+      "sourceHandle": "error",
+      "targetHandle": "error"
+    },
+    {
+      "id": "e15",
+      "source": "razorpay_refunds",
+      "target": "error_handler",
+      "sourceHandle": "error",
+      "targetHandle": "error"
+    },
+    {
+      "id": "e16",
+      "source": "error_handler",
+      "target": "response_formatter",
+      "sourceHandle": "enriched_error",
+      "targetHandle": "tool_result"
+    },
+    {
+      "id": "e17",
+      "source": "response_formatter",
+      "target": "analytics_tracker",
+      "sourceHandle": "formatted_response",
+      "targetHandle": "data"
+    }
+  ],
+  "variables": {},
+  "config": {},
+  "created_at": "2025-08-25T14:13:48.122660",
+  "updated_at": "2025-08-25T14:13:48.122665"
+}

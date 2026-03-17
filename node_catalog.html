@@ -1,0 +1,2799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentBuilder Node Catalog - Complete Reference</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #7c3aed;
+            --success-color: #16a34a;
+            --warning-color: #f59e0b;
+            --danger-color: #dc2626;
+            --dark-bg: #1f2937;
+            --light-bg: #f9fafb;
+            --deprecated-bg: #fef2f2;
+            --deprecated-border: #fecaca;
+            --deprecated-text: #991b1b;
+            --card-bg: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background-color: var(--light-bg);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        nav {
+            background: var(--card-bg);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .nav-link {
+            padding: 0.5rem 1rem;
+            background: var(--light-bg);
+            color: var(--text-primary);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-link:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .category-section {
+            margin: 3rem 0;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .category-icon {
+            font-size: 2rem;
+            background: var(--primary-color);
+            color: white;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+
+        .category-info h2 {
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .category-description {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .nodes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .node-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .node-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .node-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .node-icon {
+            font-size: 2rem;
+            background: var(--light-bg);
+            padding: 0.5rem;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .node-title h3 {
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .node-id {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            background: var(--light-bg);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .node-description {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .node-ports {
+            margin: 1rem 0;
+        }
+
+        .port-section {
+            margin-bottom: 0.75rem;
+        }
+
+        .port-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .port-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .port-item {
+            background: var(--light-bg);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .port-item.input {
+            border-color: #3b82f6;
+            color: #2563eb;
+        }
+
+        .port-item.output {
+            border-color: #10b981;
+            color: #059669;
+        }
+
+        .use-cases {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .use-cases-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .use-case-list {
+            list-style: none;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .use-case-list li {
+            padding-left: 1.5rem;
+            position: relative;
+            margin-bottom: 0.25rem;
+        }
+
+        .use-case-list li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--primary-color);
+        }
+
+        .code-example {
+            margin-top: 1rem;
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.85rem;
+        }
+
+        .code-example pre {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+
+        .expand-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .expand-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .config-section {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--light-bg);
+            border-radius: 8px;
+            display: none;
+        }
+
+        .config-section.show {
+            display: block;
+        }
+
+        .feature-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .feature-pill {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .search-container {
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .search-input {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 50px;
+            width: 100%;
+            max-width: 500px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .patterns-section {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 3rem 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .pattern-card {
+            background: var(--light-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .pattern-flow {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            font-family: monospace;
+        }
+
+        .flow-arrow {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        footer {
+            background: var(--dark-bg);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        @media (max-width: 768px) {
+            .nodes-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 4px;
+            text-transform: uppercase;
+            margin-left: 0.5rem;
+        }
+
+        .badge.new {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .badge.beta {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--dark-bg);
+            color: white;
+            text-align: center;
+            border-radius: 6px;
+            padding: 0.5rem;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.85rem;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Testing Status Styles */
+        .testing-section {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f3f4f6;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .testing-section h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .testing-status {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-select {
+            padding: 0.25rem 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.85rem;
+            background: white;
+        }
+
+        .status-select option[value="not-tested"] {
+            color: var(--text-secondary);
+        }
+
+        .status-select option[value="testing"] {
+            color: var(--warning-color);
+        }
+
+        .status-select option[value="passed"] {
+            color: var(--success-color);
+        }
+
+        .status-select option[value="failed"] {
+            color: var(--danger-color);
+        }
+
+        .testing-comments {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.85rem;
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .save-btn {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        .save-btn:hover {
+            background: #059669;
+        }
+
+        .export-btn {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 2rem auto;
+            display: block;
+        }
+
+        .export-btn:hover {
+            background: #6b21a8;
+        }
+
+        /* Deprecated Nodes Styles */
+        .deprecated-section {
+            background: var(--deprecated-bg);
+            border: 2px solid var(--deprecated-border);
+            margin-top: 3rem;
+        }
+
+        .deprecated-notice {
+            background: white;
+            border: 1px solid var(--deprecated-border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .deprecated-notice h3 {
+            color: var(--deprecated-text);
+            margin-bottom: 0.5rem;
+        }
+
+        .node-card.deprecated {
+            opacity: 0.8;
+            border: 2px solid var(--deprecated-border);
+            background: var(--deprecated-bg);
+        }
+
+        .deprecated-badge {
+            background: var(--danger-color);
+            color: white;
+            padding: 0.125rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .deprecation-info {
+            background: white;
+            border: 1px solid var(--deprecated-border);
+            border-radius: 6px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .deprecation-info h4 {
+            color: var(--deprecated-text);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .deprecation-info p {
+            font-size: 0.875rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .deprecation-info ul {
+            font-size: 0.875rem;
+            margin-left: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🚀 AgentBuilder Node Catalog</h1>
+            <p>Comprehensive reference for all available nodes in the AgentBuilder system</p>
+            <div class="stats">
+                <div class="stat-item">
+                    <strong>45+</strong> Total Nodes
+                </div>
+                <div class="stat-item">
+                    <strong>8</strong> Categories
+                </div>
+                <div class="stat-item">
+                    <strong>v1.0.0</strong> Version
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav>
+        <div class="container">
+            <div class="nav-links">
+                <a href="#trigger" class="nav-link">⚡ Trigger Nodes</a>
+                <a href="#action" class="nav-link">🎯 Action Nodes</a>
+                <a href="#integration" class="nav-link">🔌 Integration Nodes</a>
+                <a href="#logic" class="nav-link">🧩 Logic Nodes</a>
+                <a href="#transform" class="nav-link">🔄 Transform Nodes</a>
+                <a href="#output" class="nav-link">📤 Output Nodes</a>
+                <a href="#agent-core" class="nav-link">🤖 Agent Core Nodes</a>
+                <a href="#utilities" class="nav-link">🛠️ Utility Nodes</a>
+                <a href="#patterns" class="nav-link">📋 Common Patterns</a>
+                <a href="#deprecated" class="nav-link">⚠️ Deprecated Nodes</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="search-container">
+            <input type="text" class="search-input" placeholder="Search nodes by name, ID, or description..." id="searchInput">
+        </div>
+
+        <button class="export-btn" onclick="exportTestingStatus()">📊 Export Testing Status Report</button>
+
+        <!-- Trigger Nodes Section -->
+        <section id="trigger" class="category-section">
+            <div class="category-header">
+                <div class="category-icon">⚡</div>
+                <div class="category-info">
+                    <h2>Trigger Nodes</h2>
+                    <p class="category-description">Entry points that initiate workflow execution</p>
+                </div>
+            </div>
+            
+            <div class="nodes-grid">
+
+                <!-- Webhook Trigger -->
+                <div class="node-card" data-search="webhook external service github gitlab">
+                    <div class="node-header">
+                        <div class="node-icon">🪝</div>
+                        <div class="node-title">
+                            <h3>Webhook Trigger</h3>
+                            <span class="node-id">webhook_trigger</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Listens for incoming webhooks from external services</p>
+                    
+                    <div class="node-ports">
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📤 Outputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item output">payload (object)</span>
+                                <span class="port-item output">headers (object)</span>
+                                <span class="port-item output">query (object)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-pills">
+                        <span class="feature-pill">HMAC Validation</span>
+                        <span class="feature-pill">Secret Support</span>
+                        <span class="feature-pill">Multiple Outputs</span>
+                    </div>
+
+                    <div class="use-cases">
+                        <div class="use-cases-label">Use Cases:</div>
+                        <ul class="use-case-list">
+                            <li>GitHub/GitLab webhooks</li>
+                            <li>Payment processor callbacks</li>
+                            <li>Third-party service integrations</li>
+                            <li>Event-driven architectures</li>
+                        </ul>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-webhook_trigger">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('webhook_trigger')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-webhook_trigger" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Action Nodes Section -->
+        <section id="action" class="category-section">
+            <div class="category-header">
+                <div class="category-icon">🎯</div>
+                <div class="category-info">
+                    <h2>Action Nodes</h2>
+                    <p class="category-description">Perform operations and interact with external systems</p>
+                </div>
+            </div>
+            
+            <div class="nodes-grid">
+                <!-- HTTP Request -->
+                <div class="node-card" data-search="http request api call rest">
+                    <div class="node-header">
+                        <div class="node-icon">🔗</div>
+                        <div class="node-title">
+                            <h3>HTTP Request</h3>
+                            <span class="node-id">http_request</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Makes HTTP requests to external APIs with authentication support</p>
+                    
+                    <div class="node-ports">
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📥 Inputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item input">trigger (any, required)</span>
+                            </div>
+                        </div>
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📤 Outputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item output">response (object)</span>
+                                <span class="port-item output">error (object)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-pills">
+                        <span class="feature-pill">Variable Substitution</span>
+                        <span class="feature-pill">Auto Retry</span>
+                        <span class="feature-pill">Multiple Auth Types</span>
+                    </div>
+
+                    <div class="use-cases">
+                        <div class="use-cases-label">Features:</div>
+                        <ul class="use-case-list">
+                            <li>Variable substitution with {{variable}} syntax</li>
+                            <li>Multiple authentication methods</li>
+                            <li>Automatic retries</li>
+                            <li>Response parsing (JSON/XML/Text)</li>
+                        </ul>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-http_request">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('http_request')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-http_request" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Code Execution -->
+                <div class="node-card" data-search="code execution python javascript custom">
+                    <div class="node-header">
+                        <div class="node-icon">💻</div>
+                        <div class="node-title">
+                            <h3>Code Execution</h3>
+                            <span class="node-id">code_execution</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Executes custom code (Python/JavaScript) in a sandboxed environment</p>
+                    
+                    <div class="node-ports">
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📥 Inputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item input">input (any, required)</span>
+                            </div>
+                        </div>
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📤 Outputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item output">output (any)</span>
+                                <span class="port-item output">error (object)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-pills">
+                        <span class="feature-pill">Python</span>
+                        <span class="feature-pill">JavaScript</span>
+                        <span class="feature-pill">Sandboxed</span>
+                    </div>
+
+                    <div class="use-cases">
+                        <div class="use-cases-label">Use Cases:</div>
+                        <ul class="use-case-list">
+                            <li>Custom data transformations</li>
+                            <li>Complex calculations</li>
+                            <li>Integration glue code</li>
+                            <li>Prototyping logic</li>
+                        </ul>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-code_execution">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('code_execution')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-code_execution" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- HTTP Endpoint -->
+                <div class="node-card" data-search="http endpoint api rest webhook">
+                    <div class="node-header">
+                        <div class="node-icon">🌐</div>
+                        <div class="node-title">
+                            <h3>HTTP Endpoint</h3>
+                            <span class="node-id">http_endpoint</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Creates an HTTP endpoint that triggers the workflow when called</p>
+                    
+                    <div class="node-ports">
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📤 Outputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item output">request (object)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-pills">
+                        <span class="feature-pill">REST API</span>
+                        <span class="feature-pill">Authentication</span>
+                        <span class="feature-pill">Multiple Methods</span>
+                    </div>
+
+                    <div class="use-cases">
+                        <div class="use-cases-label">Use Cases:</div>
+                        <ul class="use-case-list">
+                            <li>Creating REST API endpoints</li>
+                            <li>Webhook receivers</li>
+                            <li>Form submission handlers</li>
+                            <li>API gateway integration</li>
+                        </ul>
+                    </div>
+
+                    <button class="expand-btn" onclick="toggleConfig(this)">View Configuration</button>
+                    <div class="config-section">
+                        <div class="code-example">
+                            <pre>{
+  "path": "/process",
+  "method": "POST",
+  "auth": {
+    "type": "none",
+    "config": {}
+  }
+}</pre>
+                        </div>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-http_endpoint">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('http_endpoint')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-http_endpoint" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Schedule Trigger -->
+                <div class="node-card" data-search="schedule cron timer periodic">
+                    <div class="node-header">
+                        <div class="node-icon">⏰</div>
+                        <div class="node-title">
+                            <h3>Schedule Trigger</h3>
+                            <span class="node-id">schedule</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Triggers workflow on a cron schedule for automated tasks</p>
+                    
+                    <div class="node-ports">
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📤 Outputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item output">trigger (object)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-pills">
+                        <span class="feature-pill">Cron Expression</span>
+                        <span class="feature-pill">Timezone Support</span>
+                        <span class="feature-pill">Enable/Disable</span>
+                    </div>
+
+                    <div class="use-cases">
+                        <div class="use-cases-label">Use Cases:</div>
+                        <ul class="use-case-list">
+                            <li>Periodic data synchronization</li>
+                            <li>Scheduled reports</li>
+                            <li>Cleanup tasks</li>
+                            <li>Monitoring and alerts</li>
+                        </ul>
+                    </div>
+
+                    <button class="expand-btn" onclick="toggleConfig(this)">View Configuration</button>
+                    <div class="config-section">
+                        <div class="code-example">
+                            <pre>{
+  "cron": "0 * * * *",
+  "timezone": "UTC",
+  "enabled": true,
+  "metadata": {}
+}</pre>
+                        </div>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-schedule">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('schedule')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-schedule" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Integration Nodes Section -->
+        <section id="integration" class="category-section">
+            <div class="category-header">
+                <div class="category-icon">🔌</div>
+                <div class="category-info">
+                    <h2>Integration Nodes</h2>
+                    <p class="category-description">Connect to specific external services and APIs</p>
+                </div>
+            </div>
+            
+            <div class="nodes-grid">
+                <!-- Database -->
+                <div class="node-card" data-search="database sql nosql postgresql mysql mongodb">
+                    <div class="node-header">
+                        <div class="node-icon">🗄️</div>
+                        <div class="node-title">
+                            <h3>Database</h3>
+                            <span class="node-id">database</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Connects to SQL/NoSQL databases for data operations</p>
+                    
+                    <div class="node-ports">
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📥 Inputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item input">trigger (any, required)</span>
+                            </div>
+                        </div>
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📤 Outputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item output">result (object)</span>
+                                <span class="port-item output">error (object)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-pills">
+                        <span class="feature-pill">PostgreSQL</span>
+                        <span class="feature-pill">MySQL</span>
+                        <span class="feature-pill">MongoDB</span>
+                        <span class="feature-pill">Redis</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-database">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('database')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-database" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Slack Integration -->
+                <div class="node-card" data-search="slack messaging chat notification">
+                    <div class="node-header">
+                        <div class="node-icon">💬</div>
+                        <div class="node-title">
+                            <h3>Slack Integration</h3>
+                            <span class="node-id">slack_integration</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Integrates with Slack for messaging and workspace operations</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Send Messages</span>
+                        <span class="feature-pill">Create Channels</span>
+                        <span class="feature-pill">File Upload</span>
+                    </div>
+
+                    <div class="use-cases">
+                        <div class="use-cases-label">Available Actions:</div>
+                        <ul class="use-case-list">
+                            <li>send_message</li>
+                            <li>create_channel</li>
+                            <li>invite_user</li>
+                            <li>search_messages</li>
+                            <li>upload_file</li>
+                            <li>get_user_info</li>
+                        </ul>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-slack_integration">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('slack_integration')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-slack_integration" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- GitHub Integration -->
+                <div class="node-card" data-search="github git repository issue pr">
+                    <div class="node-header">
+                        <div class="node-icon">🐙</div>
+                        <div class="node-title">
+                            <h3>GitHub Integration</h3>
+                            <span class="node-id">github_integration</span>
+                        </div>
+                    </div>
+                    <p class="node-description">GitHub repository and issue management</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Issues</span>
+                        <span class="feature-pill">Pull Requests</span>
+                        <span class="feature-pill">Releases</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-github_integration">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('github_integration')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-github_integration" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Jira Integration -->
+                <div class="node-card" data-search="jira issue tracking project management">
+                    <div class="node-header">
+                        <div class="node-icon">🎯</div>
+                        <div class="node-title">
+                            <h3>Jira Integration</h3>
+                            <span class="node-id">jira_integration</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Jira issue tracking and project management</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Create Issues</span>
+                        <span class="feature-pill">Update Status</span>
+                        <span class="feature-pill">Custom Fields</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-jira_integration">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('jira_integration')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-jira_integration" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Email Integration -->
+                <div class="node-card" data-search="email smtp sendgrid ses mail">
+                    <div class="node-header">
+                        <div class="node-icon">📧</div>
+                        <div class="node-title">
+                            <h3>Email Integration</h3>
+                            <span class="node-id">email_integration</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Send emails via SMTP or email services</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">SMTP</span>
+                        <span class="feature-pill">SendGrid</span>
+                        <span class="feature-pill">AWS SES</span>
+                        <span class="feature-pill">Attachments</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-email_integration">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('email_integration')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-email_integration" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Salesforce Integration -->
+                <div class="node-card" data-search="salesforce crm customer relationship">
+                    <div class="node-header">
+                        <div class="node-icon">☁️</div>
+                        <div class="node-title">
+                            <h3>Salesforce Integration</h3>
+                            <span class="node-id">salesforce_integration</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Salesforce CRM operations for customer data management</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">SOQL Queries</span>
+                        <span class="feature-pill">Record CRUD</span>
+                        <span class="feature-pill">Bulk Operations</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-salesforce_integration">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('salesforce_integration')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-salesforce_integration" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Notion Integration -->
+                <div class="node-card" data-search="notion workspace database pages">
+                    <div class="node-header">
+                        <div class="node-icon">📝</div>
+                        <div class="node-title">
+                            <h3>Notion Integration</h3>
+                            <span class="node-id">notion_integration</span>
+                            <span class="badge new">Tested</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Notion workspace and database operations</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Create Pages</span>
+                        <span class="feature-pill">Database Queries</span>
+                        <span class="feature-pill">Update Properties</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-notion_integration">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed" selected>Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('notion_integration')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-notion_integration" placeholder="Enter testing notes, issues found, or additional comments...">Successfully tested with ADK pattern workflow. Creates tasks in Notion database. Fixed database ID formatting issue.</textarea>
+                    </div>
+                </div>
+
+                <!-- Generic API -->
+                <div class="node-card" data-search="generic api rest graphql custom">
+                    <div class="node-header">
+                        <div class="node-icon">🔌</div>
+                        <div class="node-title">
+                            <h3>Generic API</h3>
+                            <span class="node-id">generic_api</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Configure any REST/GraphQL API with authentication</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">REST</span>
+                        <span class="feature-pill">GraphQL</span>
+                        <span class="feature-pill">OAuth2</span>
+                        <span class="feature-pill">Custom Headers</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-generic_api">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('generic_api')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-generic_api" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Logic Nodes Section -->
+        <section id="logic" class="category-section">
+            <div class="category-header">
+                <div class="category-icon">🧩</div>
+                <div class="category-info">
+                    <h2>Logic Nodes</h2>
+                    <p class="category-description">Control workflow execution flow</p>
+                </div>
+            </div>
+            
+            <div class="nodes-grid">
+                <!-- Conditional -->
+                <div class="node-card" data-search="conditional if else branching logic">
+                    <div class="node-header">
+                        <div class="node-icon">🔀</div>
+                        <div class="node-title">
+                            <h3>Conditional</h3>
+                            <span class="node-id">conditional</span>
+                        </div>
+                    </div>
+                    <p class="node-description">If/else branching based on conditions</p>
+                    
+                    <div class="node-ports">
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📥 Inputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item input">input (any, required)</span>
+                            </div>
+                        </div>
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📤 Outputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item output">true (any)</span>
+                                <span class="port-item output">false (any)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-pills">
+                        <span class="feature-pill">Multiple Conditions</span>
+                        <span class="feature-pill">AND/OR Logic</span>
+                        <span class="feature-pill">Expression Support</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-conditional">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('conditional')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-conditional" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Loop -->
+                <div class="node-card" data-search="loop iterate for each while">
+                    <div class="node-header">
+                        <div class="node-icon">🔁</div>
+                        <div class="node-title">
+                            <h3>Loop</h3>
+                            <span class="node-id">loop</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Iterate over arrays or repeat operations</p>
+                    
+                    <div class="node-ports">
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📥 Inputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item input">items (array, required)</span>
+                            </div>
+                        </div>
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📤 Outputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item output">item (any)</span>
+                                <span class="port-item output">completed (array)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-pills">
+                        <span class="feature-pill">For Each</span>
+                        <span class="feature-pill">While Loop</span>
+                        <span class="feature-pill">Parallel Processing</span>
+                        <span class="feature-pill">Batch Mode</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-loop">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('loop')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-loop" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Try/Catch -->
+                <div class="node-card" data-search="try catch error handling exception">
+                    <div class="node-header">
+                        <div class="node-icon">🛡️</div>
+                        <div class="node-title">
+                            <h3>Try/Catch</h3>
+                            <span class="node-id">try_catch</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Error handling and recovery with retry logic</p>
+                    
+                    <div class="node-ports">
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📥 Inputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item input">input (any, required)</span>
+                            </div>
+                        </div>
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📤 Outputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item output">success (any)</span>
+                                <span class="port-item output">error (object)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-pills">
+                        <span class="feature-pill">Auto Retry</span>
+                        <span class="feature-pill">Fallback Values</span>
+                        <span class="feature-pill">Error Logging</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-try_catch">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('try_catch')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-try_catch" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transform Nodes Section -->
+        <section id="transform" class="category-section">
+            <div class="category-header">
+                <div class="category-icon">🔄</div>
+                <div class="category-info">
+                    <h2>Transform Nodes</h2>
+                    <p class="category-description">Manipulate and process data</p>
+                </div>
+            </div>
+            
+            <div class="nodes-grid">
+                <!-- Map Data -->
+                <div class="node-card" data-search="map data transform mapping structure">
+                    <div class="node-header">
+                        <div class="node-icon">🗺️</div>
+                        <div class="node-title">
+                            <h3>Map Data</h3>
+                            <span class="node-id">map_data</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Transform data structures using mappings and templates</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Field Mapping</span>
+                        <span class="feature-pill">Type Conversion</span>
+                        <span class="feature-pill">Default Values</span>
+                        <span class="feature-pill">Template Syntax</span>
+                    </div>
+
+                    <button class="expand-btn" onclick="toggleConfig(this)">View Example</button>
+                    <div class="config-section">
+                        <div class="code-example">
+                            <pre>{
+  "mapping": {
+    "user_id": "{{id}}",
+    "full_name": "{{firstName}} {{lastName}}",
+    "email": "{{contact.email}}",
+    "age": "{{profile.age | number}}"
+  },
+  "defaults": {
+    "status": "active"
+  }
+}</pre>
+                        </div>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-map_data">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('map_data')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-map_data" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Filter -->
+                <div class="node-card" data-search="filter array condition where select">
+                    <div class="node-header">
+                        <div class="node-icon">🔍</div>
+                        <div class="node-title">
+                            <h3>Filter</h3>
+                            <span class="node-id">filter</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Filter arrays based on conditions</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Multiple Conditions</span>
+                        <span class="feature-pill">Complex Logic</span>
+                        <span class="feature-pill">Limit Results</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-filter">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('filter')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-filter" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Aggregate -->
+                <div class="node-card" data-search="aggregate sum count average group by statistics">
+                    <div class="node-header">
+                        <div class="node-icon">📊</div>
+                        <div class="node-title">
+                            <h3>Aggregate</h3>
+                            <span class="node-id">aggregate</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Aggregate data using various operations</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Count</span>
+                        <span class="feature-pill">Sum</span>
+                        <span class="feature-pill">Average</span>
+                        <span class="feature-pill">Group By</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-aggregate">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('aggregate')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-aggregate" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Output Nodes Section -->
+        <section id="output" class="category-section">
+            <div class="category-header">
+                <div class="category-icon">📤</div>
+                <div class="category-info">
+                    <h2>Output Nodes</h2>
+                    <p class="category-description">Format and deliver results</p>
+                </div>
+            </div>
+            
+            <div class="nodes-grid">
+                <!-- Response -->
+                <div class="node-card" data-search="response output result return">
+                    <div class="node-header">
+                        <div class="node-icon">📤</div>
+                        <div class="node-title">
+                            <h3>Response</h3>
+                            <span class="node-id">response</span>
+                            <span class="badge new">Tested</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Format and return workflow response</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">JSON</span>
+                        <span class="feature-pill">XML</span>
+                        <span class="feature-pill">HTML</span>
+                        <span class="feature-pill">Custom Headers</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-response">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed" selected>Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('response')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-response" placeholder="Enter testing notes, issues found, or additional comments...">Working with ADK template format. Fixed template variable substitution for JSON responses.</textarea>
+                    </div>
+                </div>
+
+                <!-- Notification -->
+                <div class="node-card" data-search="notification alert email sms slack">
+                    <div class="node-header">
+                        <div class="node-icon">🔔</div>
+                        <div class="node-title">
+                            <h3>Notification</h3>
+                            <span class="node-id">notification</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Send notifications through various channels</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Email</span>
+                        <span class="feature-pill">Slack</span>
+                        <span class="feature-pill">SMS</span>
+                        <span class="feature-pill">Webhook</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-notification">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('notification')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-notification" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Response Formatter -->
+                <div class="node-card" data-search="response formatter template output formatting">
+                    <div class="node-header">
+                        <div class="node-icon">📝</div>
+                        <div class="node-title">
+                            <h3>Response Formatter</h3>
+                            <span class="node-id">response_formatter</span>
+                            <span class="badge new">Tested</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Format responses using customizable templates</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Templates</span>
+                        <span class="feature-pill">Markdown</span>
+                        <span class="feature-pill">Localization</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-response_formatter">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed" selected>Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('response_formatter')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-response_formatter" placeholder="Enter testing notes, issues found, or additional comments...">Fixed to handle conversational responses from LLM. Extracts tool name from workflow state.</textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Agent Core Nodes Section -->
+        <section id="agent-core" class="category-section">
+            <div class="category-header">
+                <div class="category-icon">🤖</div>
+                <div class="category-info">
+                    <h2>Agent Core Nodes</h2>
+                    <p class="category-description">AI and intelligent processing capabilities</p>
+                </div>
+            </div>
+            
+            <div class="nodes-grid">
+                <!-- LLM Intent Processor -->
+                <div class="node-card" data-search="llm intent processor natural language ai">
+                    <div class="node-header">
+                        <div class="node-icon">🧠</div>
+                        <div class="node-title">
+                            <h3>LLM Intent Processor</h3>
+                            <span class="node-id">llm_intent_processor</span>
+                            <span class="badge new">AI</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Process natural language to extract intent and parameters using LLMs</p>
+                    
+                    <div class="node-ports">
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📥 Inputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item input">user_input (string, required)</span>
+                                <span class="port-item input">context (object)</span>
+                            </div>
+                        </div>
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📤 Outputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item output">intent (object)</span>
+                                <span class="port-item output">parameters (object)</span>
+                                <span class="port-item output">confidence (number)</span>
+                                <span class="port-item output">fallback (boolean)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-pills">
+                        <span class="feature-pill">GPT-3.5/4</span>
+                        <span class="feature-pill">Intent Extraction</span>
+                        <span class="feature-pill">Parameter Parsing</span>
+                        <span class="feature-pill">Confidence Scoring</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-llm_intent_processor">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed" selected>Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('llm_intent_processor')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-llm_intent_processor" placeholder="Enter testing notes, issues found, or additional comments...">Working with OpenAI API. Extracts intents and handles conversation mode. Fixed to use direct OpenAI calls.</textarea>
+                    </div>
+                </div>
+
+                <!-- Intent Router -->
+                <div class="node-card" data-search="intent router routing fuzzy matching">
+                    <div class="node-header">
+                        <div class="node-icon">🚦</div>
+                        <div class="node-title">
+                            <h3>Intent Router</h3>
+                            <span class="node-id">intent_router</span>
+                            <span class="badge new">Tested</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Route requests based on intent with fuzzy matching</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Fuzzy Matching</span>
+                        <span class="feature-pill">Route Mapping</span>
+                        <span class="feature-pill">Confidence Threshold</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-intent_router">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed" selected>Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('intent_router')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-intent_router" placeholder="Enter testing notes, issues found, or additional comments...">Working with conditional routing. Fixed to store current route in workflow state for downstream nodes.</textarea>
+                    </div>
+                </div>
+
+                <!-- RAG Retriever -->
+                <div class="node-card" data-search="rag retriever vector search embeddings">
+                    <div class="node-header">
+                        <div class="node-icon">📚</div>
+                        <div class="node-title">
+                            <h3>RAG Retriever</h3>
+                            <span class="node-id">rag_retriever</span>
+                            <span class="badge new">AI</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Retrieve relevant documents using vector similarity search</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Vector Search</span>
+                        <span class="feature-pill">Embeddings</span>
+                        <span class="feature-pill">Reranking</span>
+                        <span class="feature-pill">Chunking</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-rag_retriever">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('rag_retriever')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-rag_retriever" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Memory Manager -->
+                <div class="node-card" data-search="memory manager consolidation coordination">
+                    <div class="node-header">
+                        <div class="node-icon">🧠</div>
+                        <div class="node-title">
+                            <h3>Memory Manager</h3>
+                            <span class="node-id">memory_manager</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Coordinate short-term and long-term memory operations</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Memory Consolidation</span>
+                        <span class="feature-pill">Retention Policy</span>
+                        <span class="feature-pill">Importance Scoring</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-memory_manager">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('memory_manager')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-memory_manager" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Short-Term Memory -->
+                <div class="node-card" data-search="short term memory context conversation">
+                    <div class="node-header">
+                        <div class="node-icon">💭</div>
+                        <div class="node-title">
+                            <h3>Short-Term Memory</h3>
+                            <span class="node-id">short_term_memory</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Maintain conversation context and recent interactions</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Context Storage</span>
+                        <span class="feature-pill">TTL Support</span>
+                        <span class="feature-pill">Deduplication</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-short_term_memory">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('short_term_memory')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-short_term_memory" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Long-Term Memory -->
+                <div class="node-card" data-search="long term memory persistent vector embeddings">
+                    <div class="node-header">
+                        <div class="node-icon">🗃️</div>
+                        <div class="node-title">
+                            <h3>Long-Term Memory</h3>
+                            <span class="node-id">long_term_memory</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Persistent storage with vector embeddings</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Vector Store</span>
+                        <span class="feature-pill">Similarity Search</span>
+                        <span class="feature-pill">Metadata Support</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-long_term_memory">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('long_term_memory')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-long_term_memory" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Chain of Thought -->
+                <div class="node-card" data-search="chain thought reasoning step by step">
+                    <div class="node-header">
+                        <div class="node-icon">🔗</div>
+                        <div class="node-title">
+                            <h3>Chain of Thought</h3>
+                            <span class="node-id">chain_of_thought</span>
+                            <span class="badge new">AI</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Step-by-step reasoning for complex problems</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Step-by-Step</span>
+                        <span class="feature-pill">Reasoning Trace</span>
+                        <span class="feature-pill">Validation</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-chain_of_thought">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('chain_of_thought')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-chain_of_thought" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Task Decomposer -->
+                <div class="node-card" data-search="task decomposer breakdown subtasks planning">
+                    <div class="node-header">
+                        <div class="node-icon">📋</div>
+                        <div class="node-title">
+                            <h3>Task Decomposer</h3>
+                            <span class="node-id">task_decomposer</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Break complex tasks into manageable subtasks</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Hierarchical</span>
+                        <span class="feature-pill">Dependencies</span>
+                        <span class="feature-pill">Time Estimation</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-task_decomposer">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('task_decomposer')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-task_decomposer" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Plan Executor -->
+                <div class="node-card" data-search="plan executor execution monitoring orchestration">
+                    <div class="node-header">
+                        <div class="node-icon">🎯</div>
+                        <div class="node-title">
+                            <h3>Plan Executor</h3>
+                            <span class="node-id">plan_executor</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Execute multi-step plans with monitoring and rollback</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Parallel Execution</span>
+                        <span class="feature-pill">Progress Tracking</span>
+                        <span class="feature-pill">Rollback Support</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-plan_executor">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('plan_executor')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-plan_executor" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Self Reflection -->
+                <div class="node-card" data-search="self reflection improvement analysis feedback">
+                    <div class="node-header">
+                        <div class="node-icon">🪞</div>
+                        <div class="node-title">
+                            <h3>Self Reflection</h3>
+                            <span class="node-id">self_reflection</span>
+                            <span class="badge new">AI</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Analyze and improve agent responses iteratively</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Quality Scoring</span>
+                        <span class="feature-pill">Improvement Loops</span>
+                        <span class="feature-pill">Criteria Based</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-self_reflection">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('self_reflection')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-self_reflection" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Context Manager -->
+                <div class="node-card" data-search="context manager state execution">
+                    <div class="node-header">
+                        <div class="node-icon">🎭</div>
+                        <div class="node-title">
+                            <h3>Context Manager</h3>
+                            <span class="node-id">context_manager</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Manage execution context across nodes</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">State Management</span>
+                        <span class="feature-pill">History Tracking</span>
+                        <span class="feature-pill">Deep Merge</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-context_manager">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('context_manager')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-context_manager" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Field Mapper -->
+                <div class="node-card" data-search="field mapper schema mapping transformation">
+                    <div class="node-header">
+                        <div class="node-icon">🔄</div>
+                        <div class="node-title">
+                            <h3>Field Mapper</h3>
+                            <span class="node-id">field_mapper</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Map fields between different data schemas intelligently</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Schema Mapping</span>
+                        <span class="feature-pill">Fuzzy Matching</span>
+                        <span class="feature-pill">Validation</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-field_mapper">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('field_mapper')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-field_mapper" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Tool Router -->
+                <div class="node-card" data-search="tool router dynamic selection tools">
+                    <div class="node-header">
+                        <div class="node-icon">🛠️</div>
+                        <div class="node-title">
+                            <h3>Tool Router</h3>
+                            <span class="node-id">tool_router</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Dynamically select and route to appropriate tools</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Dynamic Selection</span>
+                        <span class="feature-pill">Tool Registry</span>
+                        <span class="feature-pill">Fallback Support</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-tool_router">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('tool_router')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-tool_router" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Utility Nodes Section -->
+        <section id="utilities" class="category-section">
+            <div class="category-header">
+                <div class="category-icon">🛠️</div>
+                <div class="category-info">
+                    <h2>Utility Nodes</h2>
+                    <p class="category-description">Helper nodes for specialized tasks</p>
+                </div>
+            </div>
+            
+            <div class="nodes-grid">
+                <!-- OrgGPT Adapter -->
+                <div class="node-card" data-search="orggpt adapter transform format conversion">
+                    <div class="node-header">
+                        <div class="node-icon">🔄</div>
+                        <div class="node-title">
+                            <h3>OrgGPT Adapter</h3>
+                            <span class="node-id">orggpt_adapter</span>
+                            <span class="badge new">Tested</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Adapts OrgGPT request format to AgentBuilder format</p>
+                    
+                    <div class="node-ports">
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📥 Inputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item input">request (object)</span>
+                            </div>
+                        </div>
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📤 Outputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item output">message (string)</span>
+                                <span class="port-item output">session_id (string)</span>
+                                <span class="port-item output">context (object)</span>
+                                <span class="port-item output">intent (string)</span>
+                                <span class="port-item output">parameters (object)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-pills">
+                        <span class="feature-pill">Format Conversion</span>
+                        <span class="feature-pill">Context Preservation</span>
+                        <span class="feature-pill">Parameter Extraction</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-orggpt_adapter">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed" selected>Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('orggpt_adapter')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-orggpt_adapter" placeholder="Enter testing notes, issues found, or additional comments...">Working in ADK pattern workflow. Properly extracts message and context from OrgGPT requests.</textarea>
+                    </div>
+                </div>
+
+                <!-- Conversation Context -->
+                <div class="node-card" data-search="conversation context history tracking">
+                    <div class="node-header">
+                        <div class="node-icon">💬</div>
+                        <div class="node-title">
+                            <h3>Conversation Context</h3>
+                            <span class="node-id">conversation_context</span>
+                            <span class="badge new">Tested</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Manage conversation history and context</p>
+                    
+                    <div class="node-ports">
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📥 Inputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item input">user_message (string)</span>
+                                <span class="port-item input">agent_response (string)</span>
+                                <span class="port-item input">session_id (string)</span>
+                            </div>
+                        </div>
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📤 Outputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item output">context (object)</span>
+                                <span class="port-item output">history (array)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-pills">
+                        <span class="feature-pill">History Tracking</span>
+                        <span class="feature-pill">Context Window</span>
+                        <span class="feature-pill">Session Management</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-conversation_context">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed" selected>Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('conversation_context')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-conversation_context" placeholder="Enter testing notes, issues found, or additional comments...">Added to workflow for conversation context management. Stores user message and operation results.</textarea>
+                    </div>
+                </div>
+
+                <!-- Conversational Formatter -->
+                <div class="node-card" data-search="conversational formatter natural language response">
+                    <div class="node-header">
+                        <div class="node-icon">💭</div>
+                        <div class="node-title">
+                            <h3>Conversational Formatter</h3>
+                            <span class="node-id">conversational_formatter</span>
+                            <span class="badge new">Tested</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Format responses in natural conversational language</p>
+                    
+                    <div class="node-ports">
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📥 Inputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item input">result (any)</span>
+                                <span class="port-item input">operation_type (string)</span>
+                                <span class="port-item input">context (object)</span>
+                            </div>
+                        </div>
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📤 Outputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item output">response (string)</span>
+                                <span class="port-item output">metadata (object)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-pills">
+                        <span class="feature-pill">Natural Language</span>
+                        <span class="feature-pill">Context Aware</span>
+                        <span class="feature-pill">Error Handling</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-conversational_formatter">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed" selected>Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('conversational_formatter')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-conversational_formatter" placeholder="Enter testing notes, issues found, or additional comments...">Working in ADK workflow. Fixed operation type inference from nested results. Generates natural responses.</textarea>
+                    </div>
+                </div>
+
+                <!-- Error Context -->
+                <div class="node-card" data-search="error context enrichment handling">
+                    <div class="node-header">
+                        <div class="node-icon">⚠️</div>
+                        <div class="node-title">
+                            <h3>Error Context</h3>
+                            <span class="node-id">error_context</span>
+                            <span class="badge new">Tested</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Enrich error information with context</p>
+                    
+                    <div class="node-ports">
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📥 Inputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item input">error (object)</span>
+                                <span class="port-item input">operation (string)</span>
+                                <span class="port-item input">context (object)</span>
+                            </div>
+                        </div>
+                        <div class="port-section">
+                            <div class="port-label">
+                                <span>📤 Outputs:</span>
+                            </div>
+                            <div class="port-list">
+                                <span class="port-item output">enriched_error (object)</span>
+                                <span class="port-item output">user_message (string)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-pills">
+                        <span class="feature-pill">Error Enrichment</span>
+                        <span class="feature-pill">User-Friendly Messages</span>
+                        <span class="feature-pill">Context Tracking</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-error_context">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed" selected>Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('error_context')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-error_context" placeholder="Enter testing notes, issues found, or additional comments...">Created and tested. Handles error objects with user-friendly messages and context enrichment.</textarea>
+                    </div>
+                </div>
+
+                <!-- Workflow Config -->
+                <div class="node-card" data-search="workflow config settings configuration">
+                    <div class="node-header">
+                        <div class="node-icon">⚙️</div>
+                        <div class="node-title">
+                            <h3>Workflow Config</h3>
+                            <span class="node-id">workflow_config</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Manage workflow configuration and settings</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Dynamic Config</span>
+                        <span class="feature-pill">Environment Variables</span>
+                        <span class="feature-pill">Validation</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-workflow_config">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('workflow_config')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-workflow_config" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Route Metadata -->
+                <div class="node-card" data-search="route metadata routing">
+                    <div class="node-header">
+                        <div class="node-icon">🏷️</div>
+                        <div class="node-title">
+                            <h3>Route Metadata</h3>
+                            <span class="node-id">route_metadata</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Attach routing metadata to data flowing through workflow</p>
+                    
+                    <div class="feature-pills">
+                        <span class="feature-pill">Route Tagging</span>
+                        <span class="feature-pill">Intent Mapping</span>
+                        <span class="feature-pill">Priority Setting</span>
+                    </div>
+
+                    <div class="testing-section">
+                        <h4>Testing Status</h4>
+                        <div class="testing-status">
+                            <select class="status-select" id="status-route_metadata">
+                                <option value="not-tested">Not Tested</option>
+                                <option value="testing">Testing</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button class="save-btn" onclick="saveStatus('route_metadata')">Save</button>
+                        </div>
+                        <textarea class="testing-comments" id="comments-route_metadata" placeholder="Enter testing notes, issues found, or additional comments..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Common Patterns Section -->
+        <section id="patterns" class="patterns-section">
+            <h2>Common Workflow Patterns</h2>
+            <p>Pre-built patterns for common use cases</p>
+
+            <div class="pattern-card">
+                <h3>🌐 API Integration Pattern</h3>
+                <p>Standard pattern for creating API endpoints with intent processing</p>
+                <div class="pattern-flow">
+                    <span>HTTP Endpoint</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Intent Router</span>
+                    <span class="flow-arrow">→</span>
+                    <span>HTTP Request</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Response Formatter</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Response</span>
+                </div>
+            </div>
+
+            <div class="pattern-card">
+                <h3>📊 Data Processing Pipeline</h3>
+                <p>Automated data processing with scheduled triggers</p>
+                <div class="pattern-flow">
+                    <span>Schedule</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Database</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Filter</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Map Data</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Aggregate</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Notification</span>
+                </div>
+            </div>
+
+            <div class="pattern-card">
+                <h3>🤖 AI-Enhanced Workflow</h3>
+                <p>Intelligent request processing with task decomposition</p>
+                <div class="pattern-flow">
+                    <span>HTTP Endpoint</span>
+                    <span class="flow-arrow">→</span>
+                    <span>LLM Intent Processor</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Intent Router</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Task Decomposer</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Plan Executor</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Response</span>
+                </div>
+            </div>
+
+            <div class="pattern-card">
+                <h3>🧠 Memory-Enabled Agent</h3>
+                <p>Conversational agent with context and memory management</p>
+                <div class="pattern-flow">
+                    <span>HTTP Endpoint</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Context Manager</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Short-Term Memory</span>
+                    <span class="flow-arrow">→</span>
+                    <span>LLM Processor</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Long-Term Memory</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Response</span>
+                </div>
+            </div>
+
+            <div class="pattern-card">
+                <h3>🔗 ADK Pattern (Agent Development Kit)</h3>
+                <p>OrgGPT-compatible agent with conversational responses</p>
+                <div class="pattern-flow">
+                    <span>HTTP Endpoint</span>
+                    <span class="flow-arrow">→</span>
+                    <span>OrgGPT Adapter</span>
+                    <span class="flow-arrow">→</span>
+                    <span>LLM Intent Processor</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Intent Router</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Integration</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Conversational Formatter</span>
+                    <span class="flow-arrow">→</span>
+                    <span>Response</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Deprecated Nodes Section -->
+        <section id="deprecated" class="category-section deprecated-section">
+            <div class="category-header">
+                <div class="category-icon">⚠️</div>
+                <h2>Deprecated Nodes</h2>
+                <p>Nodes that have been removed or replaced in the system</p>
+            </div>
+            
+            <div class="deprecated-notice">
+                <h3>Important Notice</h3>
+                <p>The following nodes have been deprecated and removed from the system. They are documented here for historical reference and to help with migration.</p>
+            </div>
+
+            <div class="node-grid">
+                <!-- Scheduler Node (Deprecated) -->
+                <div class="node-card deprecated" data-search="scheduler deprecated">
+                    <div class="node-header">
+                        <div class="node-icon">⏲️</div>
+                        <div class="node-title">
+                            <h3>Scheduler</h3>
+                            <span class="node-id">scheduler</span>
+                            <span class="deprecated-badge">DEPRECATED</span>
+                        </div>
+                    </div>
+                    <p class="node-description">Previously used to schedule and manage automated tasks</p>
+                    
+                    <div class="deprecation-info">
+                        <h4>Deprecation Reason</h4>
+                        <p>This node was removed due to naming conflicts with the <code>schedule</code> node. The functionality has been consolidated into the <strong>Schedule Trigger</strong> node (id: <code>schedule</code>) which provides the same capabilities with a clearer purpose as a trigger node.</p>
+                        
+                        <h4>Migration Path</h4>
+                        <p>Replace any usage of <code>scheduler</code> with <code>schedule</code> (Schedule Trigger). The configuration options remain the same:</p>
+                        <ul>
+                            <li>Cron expression support</li>
+                            <li>Timezone configuration</li>
+                            <li>Interval-based scheduling</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 AgentBuilder - Node Catalog v1.0.0</p>
+            <p>Total Nodes: 45+ | Categories: 8 | Last Updated: Current Date</p>
+        </div>
+    </footer>
+
+    <script>
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        const nodeCards = document.querySelectorAll('.node-card');
+
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            
+            nodeCards.forEach(card => {
+                const searchData = card.getAttribute('data-search').toLowerCase();
+                const title = card.querySelector('h3').textContent.toLowerCase();
+                const description = card.querySelector('.node-description').textContent.toLowerCase();
+                
+                if (searchData.includes(searchTerm) || 
+                    title.includes(searchTerm) || 
+                    description.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // Toggle configuration display
+        function toggleConfig(button) {
+            const configSection = button.nextElementSibling;
+            configSection.classList.toggle('show');
+            button.textContent = configSection.classList.contains('show') ? 
+                'Hide Configuration' : 'View Configuration';
+        }
+
+        // Save testing status to localStorage
+        function saveStatus(nodeId) {
+            const status = document.getElementById(`status-${nodeId}`).value;
+            const comments = document.getElementById(`comments-${nodeId}`).value;
+            
+            // Get existing test data or create new
+            let testData = JSON.parse(localStorage.getItem('nodeTestingData') || '{}');
+            
+            testData[nodeId] = {
+                status: status,
+                comments: comments,
+                lastUpdated: new Date().toISOString()
+            };
+            
+            localStorage.setItem('nodeTestingData', JSON.stringify(testData));
+            
+            // Show saved indicator
+            const saveBtn = document.querySelector(`#status-${nodeId}`).nextElementSibling;
+            const originalText = saveBtn.textContent;
+            saveBtn.textContent = '✓ Saved';
+            saveBtn.style.background = 'var(--success-color)';
+            
+            setTimeout(() => {
+                saveBtn.textContent = originalText;
+                saveBtn.style.background = '';
+            }, 2000);
+        }
+
+        // Load testing status from localStorage
+        function loadTestingStatus() {
+            const testData = JSON.parse(localStorage.getItem('nodeTestingData') || '{}');
+            
+            Object.keys(testData).forEach(nodeId => {
+                const statusSelect = document.getElementById(`status-${nodeId}`);
+                const commentsTextarea = document.getElementById(`comments-${nodeId}`);
+                
+                if (statusSelect) {
+                    statusSelect.value = testData[nodeId].status;
+                }
+                if (commentsTextarea) {
+                    commentsTextarea.value = testData[nodeId].comments;
+                }
+            });
+        }
+
+        // Export testing status report
+        function exportTestingStatus() {
+            const testData = JSON.parse(localStorage.getItem('nodeTestingData') || '{}');
+            const nodeCards = document.querySelectorAll('.node-card');
+            
+            let report = '# AgentBuilder Node Testing Status Report\n';
+            report += `Generated: ${new Date().toLocaleString()}\n\n`;
+            
+            // Summary statistics
+            let totalNodes = nodeCards.length;
+            let testedNodes = 0;
+            let passedNodes = 0;
+            let failedNodes = 0;
+            let testingNodes = 0;
+            
+            nodeCards.forEach(card => {
+                const nodeId = card.querySelector('.node-id').textContent;
+                const data = testData[nodeId];
+                if (data) {
+                    if (data.status !== 'not-tested') testedNodes++;
+                    if (data.status === 'passed') passedNodes++;
+                    if (data.status === 'failed') failedNodes++;
+                    if (data.status === 'testing') testingNodes++;
+                }
+            });
+            
+            report += '## Summary\n';
+            report += `- Total Nodes: ${totalNodes}\n`;
+            report += `- Tested: ${testedNodes} (${Math.round(testedNodes/totalNodes*100)}%)\n`;
+            report += `- Passed: ${passedNodes}\n`;
+            report += `- Failed: ${failedNodes}\n`;
+            report += `- In Testing: ${testingNodes}\n`;
+            report += `- Not Tested: ${totalNodes - testedNodes}\n\n`;
+            
+            // Detailed status by category
+            const categories = document.querySelectorAll('.category-section');
+            
+            categories.forEach(category => {
+                const categoryName = category.querySelector('h2').textContent;
+                report += `## ${categoryName}\n\n`;
+                
+                const cards = category.querySelectorAll('.node-card');
+                cards.forEach(card => {
+                    const nodeName = card.querySelector('h3').textContent;
+                    const nodeId = card.querySelector('.node-id').textContent;
+                    const data = testData[nodeId] || { status: 'not-tested', comments: '' };
+                    
+                    report += `### ${nodeName} (${nodeId})\n`;
+                    report += `- Status: **${data.status.toUpperCase()}**\n`;
+                    if (data.comments) {
+                        report += `- Comments: ${data.comments}\n`;
+                    }
+                    if (data.lastUpdated) {
+                        report += `- Last Updated: ${new Date(data.lastUpdated).toLocaleString()}\n`;
+                    }
+                    report += '\n';
+                });
+            });
+            
+            // Download the report
+            const blob = new Blob([report], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `node-testing-report-${new Date().toISOString().split('T')[0]}.md`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Smooth scrolling for navigation
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href').substring(1);
+                const targetSection = document.getElementById(targetId);
+                targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Add animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.node-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            observer.observe(card);
+        });
+
+        // Load testing status on page load
+        window.addEventListener('load', loadTestingStatus);
+    </script>
+</body>
+</html>

@@ -1,0 +1,928 @@
+# Generated Enhanced ADK Base Agent - Compatible with OrgGPT Remote Agent Protocol
+# Based on {{ agent_name }} Architecture with Advanced AI Features
+# Generated at: {{ generated_at }}
+
+import difflib
+from typing import List, Dict, Any, Optional, Tuple
+from dataclasses import dataclass
+import asyncio
+from datetime import datetime
+import json
+
+@dataclass
+class ActionContext:
+    """Maintains context between actions for chaining."""
+    previous_results: List[Dict[str, Any]] = None
+    current_action_index: int = 0
+    session_data: Dict[str, Any] = None
+    memory_context: Dict[str, Any] = None
+    reasoning_trace: List[Dict[str, Any]] = None
+    
+    def __post_init__(self):
+        if self.previous_results is None:
+            self.previous_results = []
+        if self.session_data is None:
+            self.session_data = {}
+        if self.memory_context is None:
+            self.memory_context = {}
+        if self.reasoning_trace is None:
+            self.reasoning_trace = []
+
+class EnhancedADKAgent:
+    """
+    Enhanced base class for all generated agents with advanced AI capabilities.
+    Maintains compatibility with OrgGPT's remote agent protocol.
+    Features:
+    - Fuzzy matching for intent resolution
+    - Multi-action support
+    - Context chaining between actions
+    - Intent aliasing system
+    - Advanced memory management (STM/LTM with vector DB)
+    - Chain-of-thought reasoning
+    - Self-reflection capabilities
+    - Task planning and decomposition
+    """
+    
+    def __init__(self, config=None):
+        self.config = config or {}
+        self.tools = {}
+        self.intent_aliases = {}  # Maps alternative phrasings to tool names
+        self.context = ActionContext()
+        self.fuzzy_match_threshold = 0.6  # Configurable threshold for fuzzy matching
+        
+        # Memory systems
+        self.short_term_memory = None
+        self.long_term_memory = None
+        self.memory_manager = None
+        self.memory_enabled = {{ 'True' if has_memory else 'False' }}
+        
+        # Reasoning systems
+        self.chain_of_thought = None
+        self.self_reflector = None
+        self.reasoning_enabled = {{ 'True' if has_reasoning else 'False' }}
+        
+        # Planning system
+        self.planner = None
+        self.planning_enabled = {{ 'True' if has_planning else 'False' }}
+        
+        # Initialize advanced features if configured
+        self._initialize_advanced_features()
+
+    def _initialize_advanced_features(self):
+        """Initialize advanced AI features based on configuration."""
+        {% if has_memory %}
+        # Initialize memory systems
+        if self.memory_enabled:
+            memory_config = self.config.get('memory', {{ memory_config | tojson }})
+            
+            {% if memory_config.short_term %}
+            # Short-term memory
+            if memory_config.get('short_term', {}).get('enabled', True):
+                self._init_short_term_memory(memory_config.get('short_term', {}))
+            {% endif %}
+            
+            {% if memory_config.long_term %}
+            # Long-term memory
+            if memory_config.get('long_term', {}).get('enabled', False):
+                self._init_long_term_memory(memory_config.get('long_term', {}))
+            {% endif %}
+            
+            # Memory manager
+            if self.short_term_memory or self.long_term_memory:
+                self._init_memory_manager()
+        {% endif %}
+
+        {% if has_reasoning %}
+        # Initialize reasoning systems
+        if self.reasoning_enabled:
+            reasoning_config = self.config.get('reasoning', {{ reasoning_config | tojson }})
+
+            # ENHANCED: Smart Agent reasoning capabilities
+            {% if reasoning_config.smart_agent_reasoning %}
+            if reasoning_config.get('smart_agent_reasoning', {}).get('enabled', False):
+                self._init_smart_agent_reasoning(reasoning_config.get('smart_agent_reasoning', {}))
+            {% endif %}
+            
+            {% if reasoning_config.chain_of_thought %}
+            # Chain-of-thought reasoning
+            if reasoning_config.get('chain_of_thought', {}).get('enabled', False):
+                self._init_chain_of_thought(reasoning_config.get('chain_of_thought', {}))
+            {% endif %}
+            
+            {% if reasoning_config.self_reflection %}
+            # Self-reflection
+            if reasoning_config.get('self_reflection', {}).get('enabled', False):
+                self._init_self_reflection(reasoning_config.get('self_reflection', {}))
+            {% endif %}
+        {% endif %}
+        
+        {% if has_planning %}
+        # Initialize planning system
+        if self.planning_enabled:
+            planning_config = self.config.get('planning', {{ planning_config | tojson }})
+            self._init_planner(planning_config)
+        {% endif %}
+
+    {% if has_memory %}
+    def _init_short_term_memory(self, config: Dict[str, Any]):
+        """Initialize short-term memory system."""
+        from collections import deque
+        self.short_term_memory = {
+            'items': deque(maxlen=config.get('max_items', 100)),
+            'summary': '',
+            'metadata': {},
+            'retention_time': config.get('retention_time', 3600),  # seconds
+            'importance_threshold': config.get('importance_threshold', 0.5)
+        }
+
+    def _init_long_term_memory(self, config: Dict[str, Any]):
+        """Initialize long-term memory with vector database support."""
+        # This would integrate with LongTermMemoryNode
+        self.long_term_memory = {
+            'store_type': config.get('vector_db_type', 'local'),
+            'index_name': config.get('index_name', 'agent_memories'),
+            'embedding_model': config.get('embedding_model', 'sentence-transformers'),
+            'max_memories': config.get('max_memories', 1000),
+            'similarity_threshold': config.get('similarity_threshold', 0.7)
+        }
+
+    def _init_memory_manager(self):
+        """Initialize unified memory manager."""
+        self.memory_manager = {
+            'short_term': self.short_term_memory,
+            'long_term': self.long_term_memory,
+            'sync_enabled': self.config.get('memory', {}).get('sync_enabled', True),
+            'consolidation_interval': self.config.get('memory', {}).get('consolidation_interval', 3600)
+        }
+    {% endif %}
+
+    {% if has_reasoning %}
+    def _init_chain_of_thought(self, config: Dict[str, Any]):
+        """Initialize chain-of-thought reasoning system."""
+        self.chain_of_thought = {
+            'llm_provider': config.get('llm_provider', 'openai'),
+            'model': config.get('model', 'gpt-4'),
+            'reasoning_depth': config.get('reasoning_depth', 5),
+            'temperature': config.get('temperature', 0.3),
+            'show_reasoning': config.get('show_reasoning', True),
+            'self_verify': config.get('self_verify', True)
+        }
+
+    def _init_self_reflection(self, config: Dict[str, Any]):
+        """Initialize self-reflection system."""
+        self.self_reflector = {
+            'trigger': config.get('reflection_trigger', 'on_error'),
+            'llm_provider': config.get('llm_provider', 'openai'),
+            'model': config.get('model', 'gpt-4'),
+            'metrics_to_track': config.get('metrics_to_track', ['accuracy', 'response_time', 'error_rate']),
+            'learning_rate': config.get('learning_rate', 0.1),
+            'history_window': config.get('history_window', 100)
+        }
+    {% endif %}
+
+    {% if has_planning %}
+    def _init_planner(self, config: Dict[str, Any]):
+        """Initialize task planning system."""
+        self.planner = {
+            'decomposition_strategy': config.get('decomposition_strategy', 'hierarchical'),
+            'max_subtasks': config.get('max_subtasks', 10),
+            'parallel_execution': config.get('parallel_execution', False),
+            'validation_enabled': config.get('validation_enabled', True)
+        }
+    {% endif %}
+
+    def register_tool(self, tool, aliases=None):
+        """Register a tool (action) with the agent, optionally with aliases."""
+        self.tools[tool.name] = tool
+        if aliases:
+            for alias in aliases:
+                self.intent_aliases[alias.lower()] = tool.name
+
+    def get_tool(self, name):
+        """Get a registered tool by name with fuzzy matching support."""
+        # Direct match
+        if name in self.tools:
+            return self.tools[name]
+        
+        # Check aliases
+        name_lower = name.lower()
+        if name_lower in self.intent_aliases:
+            return self.tools[self.intent_aliases[name_lower]]
+        
+        # Fuzzy match
+        return self._fuzzy_match_tool(name)
+    
+    def _fuzzy_match_tool(self, name: str) -> Optional[Any]:
+        """Find the closest matching tool using fuzzy string matching."""
+        name_lower = name.lower()
+        
+        # Check tool names
+        tool_names = list(self.tools.keys())
+        matches = difflib.get_close_matches(name, tool_names, n=1, cutoff=self.fuzzy_match_threshold)
+        if matches:
+            return self.tools[matches[0]]
+        
+        # Check aliases
+        alias_names = list(self.intent_aliases.keys())
+        matches = difflib.get_close_matches(name_lower, alias_names, n=1, cutoff=self.fuzzy_match_threshold)
+        if matches:
+            return self.tools[self.intent_aliases[matches[0]]]
+        
+        return None
+    
+    def get_tool_suggestions(self, name: str, max_suggestions: int = 3) -> List[str]:
+        """Get suggestions for similar tool names when exact match fails."""
+        all_names = list(self.tools.keys()) + list(self.intent_aliases.keys())
+        suggestions = difflib.get_close_matches(name.lower(), 
+                                              [n.lower() for n in all_names], 
+                                              n=max_suggestions, 
+                                              cutoff=0.4)
+        return suggestions
+
+    async def extract_intent(self, user_input: str) -> Dict[str, Any]:
+        """
+        Extract intent from user input.
+        Returns a dict with 'actions' (list of actions to perform) and 'confidence'.
+        To be implemented in the domain-specific agent.
+        """
+        raise NotImplementedError("Intent extraction must be implemented in domain agent.")
+
+    # ENHANCED: Smart Agent capability implementations
+    {% if reasoning_config.smart_agent_reasoning %}
+    def _init_smart_agent_reasoning(self, config: Dict[str, Any]):
+        """Initialize Smart Agent reasoning capabilities"""
+        self.smart_reasoning_config = config
+        self.conversation_context = []
+        self.reasoning_trace = []
+        print(f"[Agent] Smart Agent reasoning initialized with style: {config.get('style', 'professional')}")
+
+    async def _analyze_intent_with_reasoning(self, user_message: str, context: Dict[str, Any] = None) -> Dict[str, Any]:
+        """Smart Agent-style intent analysis with reasoning"""
+        context = context or {}
+
+        # Build conversation context
+        conversation_context = ""
+        if self.conversation_context:
+            conversation_context = "Recent conversation:\n"
+            for i, msg in enumerate(self.conversation_context[-3:]):
+                conversation_context += f"Turn {i+1}: User: {msg.get('user', '')} Agent: {msg.get('agent', '')}\n"
+
+        # Smart Agent reasoning prompt
+        prompt = f"""You are a helpful assistant. Analyze the user's request and determine the best actions.
+
+{conversation_context}
+
+Available tools: {', '.join(self.tools.keys())}
+
+Current request: {user_message}
+
+Respond with JSON:
+{{
+    "intent": "primary_goal",
+    "confidence": 0.0-1.0,
+    "actions": [
+        {{
+            "tool": "tool_name",
+            "parameters": {{}},
+            "reasoning": "why_this_tool"
+        }}
+    ],
+    "reasoning": "step_by_step_analysis"
+}}
+
+Guidelines:
+- For "all/list" requests: choose list-type tools
+- For specific requests: choose get/detail tools
+- Extract parameters from user message
+- Use conversation context for references"""
+
+        # Call LLM (simplified for generated agent)
+        return await self._call_llm_for_reasoning(prompt)
+
+    async def _call_llm_for_reasoning(self, prompt: str) -> Dict[str, Any]:
+        """Call LLM for reasoning analysis"""
+        try:
+            import openai
+            import json
+
+            client = openai.OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
+            response = client.chat.completions.create(
+                model="gpt-4",
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.3
+            )
+
+            result = json.loads(response.choices[0].message.content)
+
+            # Store reasoning trace
+            self.reasoning_trace.append({
+                "timestamp": datetime.now().isoformat(),
+                "user_input": prompt.split("Current request: ")[-1].split("\n")[0],
+                "reasoning": result.get("reasoning", ""),
+                "actions": result.get("actions", [])
+            })
+
+            return result
+
+        except Exception as e:
+            return {
+                "intent": "unknown",
+                "confidence": 0.5,
+                "actions": [],
+                "reasoning": f"Analysis failed: {str(e)}"
+            }
+    {% endif %}
+
+    {% if planning_config.smart_agent_planning %}
+    def _init_smart_agent_planning(self, config: Dict[str, Any]):
+        """Initialize Smart Agent planning capabilities"""
+        self.planning_config = config
+        self.execution_state = {}
+        print(f"[Agent] Smart Agent planning initialized with multi-step detection")
+
+    async def _create_strategic_plan(self, intent_analysis: Dict[str, Any]) -> Dict[str, Any]:
+        """Create strategic execution plan like Smart Agent"""
+        actions = intent_analysis.get('actions', [])
+
+        if len(actions) <= 1:
+            return None
+
+        # Simple multi-step planning for generated agent
+        execution_plan = {
+            "steps": [],
+            "total_stages": len(actions)
+        }
+
+        for i, action in enumerate(actions):
+            step = {
+                "step_id": f"step_{i+1}",
+                "tool": action.get('tool'),
+                "parameters": action.get('parameters', {}),
+                "depends_on": [f"step_{i}"] if i > 0 else []
+            }
+            execution_plan["steps"].append(step)
+
+        return execution_plan
+    {% endif %}
+
+    {% if memory_config.smart_agent_memory %}
+    def _init_smart_agent_memory(self, config: Dict[str, Any]):
+        """Initialize Smart Agent memory capabilities"""
+        self.memory_config = config
+        self.conversation_context = []
+        self.persistent_data = {}
+        print(f"[Agent] Smart Agent memory initialized with conversation context")
+
+    def _update_conversation_memory(self, user_message: str, agent_response: str):
+        """Update conversation memory like Smart Agent"""
+        conversation_entry = {
+            "user": user_message,
+            "agent": agent_response,
+            "timestamp": datetime.now().isoformat()
+        }
+
+        self.conversation_context.append(conversation_entry)
+
+        # Keep last 10 conversations for efficiency
+        if len(self.conversation_context) > 10:
+            self.conversation_context = self.conversation_context[-10:]
+
+    def _resolve_reference(self, user_message: str) -> Dict[str, Any]:
+        """Resolve references like 'the second one', 'that issue' using conversation context"""
+        for conv in reversed(self.conversation_context):
+            agent_msg = conv.get('agent', '')
+            # Simple reference resolution for generated agent
+            if any(ref in user_message.lower() for ref in ['second', 'first', 'that', 'this']):
+                # Extract entities from previous agent responses
+                # Simplified implementation for generated agent
+                pass
+
+        return {}
+    {% endif %}
+
+    async def handle_user_input(self, user_input: str) -> Dict[str, Any]:
+        """
+        Enhanced main agent loop for processing user input with advanced AI features.
+        Supports memory retrieval, reasoning, and multi-action execution.
+        """
+        try:
+            # Store user input in memory
+            if self.memory_enabled:
+                await self.store_memory({
+                    'type': 'user_input',
+                    'content': user_input,
+                    'timestamp': datetime.utcnow().isoformat()
+                })
+            
+            # Retrieve relevant memories
+            enhanced_context = {}
+            if self.memory_enabled:
+                memories = await self.retrieve_memory(query=user_input, limit=5)
+                enhanced_context['memories'] = memories.get('items', [])
+                self.context.memory_context = enhanced_context
+            
+            # Apply chain-of-thought reasoning if enabled
+            if self.reasoning_enabled and self.chain_of_thought:
+                reasoning_result = await self._apply_chain_of_thought(user_input, enhanced_context)
+                if reasoning_result['success']:
+                    enhanced_context['reasoning'] = reasoning_result['reasoning']
+                    self.context.reasoning_trace.append(reasoning_result)
+            
+            # ENHANCED: Use Smart Agent reasoning if available
+            {% if reasoning_config.smart_agent_reasoning %}
+            if hasattr(self, '_analyze_intent_with_reasoning'):
+                intent_result = await self._analyze_intent_with_reasoning(user_input, enhanced_context)
+            else:
+                intent_result = await self.extract_intent(user_input)
+            {% else %}
+            # Extract intent(s) from user input
+            intent_result = await self.extract_intent(user_input)
+            {% endif %}
+            
+            # Handle single action (backward compatibility)
+            if 'action' in intent_result and 'actions' not in intent_result:
+                intent_result['actions'] = [intent_result]
+            
+            # ENHANCED: Use Smart Agent planning if available
+            {% if planning_config.smart_agent_planning %}
+            if hasattr(self, '_create_strategic_plan') and len(intent_result.get('actions', [])) > 1:
+                plan = await self._create_strategic_plan(intent_result)
+                if plan:
+                    enhanced_context['execution_plan'] = plan
+            {% else %}
+            # Decompose complex tasks if planning is enabled
+            if self.planning_enabled and len(intent_result.get('actions', [])) > 1:
+                plan = await self.decompose_task(user_input, list(self.tools.keys()))
+                if plan.get('subtasks'):
+                    # Convert subtasks to actions
+                    intent_result['actions'] = self._convert_subtasks_to_actions(plan['subtasks'])
+            {% endif %}
+            
+            # Process multiple actions
+            if 'actions' in intent_result:
+                results = []
+                for idx, action in enumerate(intent_result['actions']):
+                    self.context.current_action_index = idx
+                    
+                    # Execute action
+                    result = await self._execute_action(action)
+                    
+                    # Apply self-reflection if enabled
+                    if self.reasoning_enabled and self.self_reflector:
+                        reflection = await self._apply_self_reflection(action, result)
+                        if reflection['reflected']:
+                            result['reflection'] = reflection
+                    
+                    results.append(result)
+                    
+                    # Store result in context for next action
+                    self.context.previous_results.append(result)
+                    
+                    # Store action result in memory
+                    if self.memory_enabled:
+                        await self.store_memory({
+                            'type': 'action_result',
+                            'action': action,
+                            'result': result,
+                            'timestamp': datetime.utcnow().isoformat()
+                        })
+                    
+                    # Break on error unless configured to continue
+                    if result.get('error') and not self.config.get('continue_on_error', False):
+                        break
+                
+                final_result = {
+                    'success': all(r.get('success', False) for r in results),
+                    'results': results,
+                    'actions_completed': len(results),
+                    'total_actions': len(intent_result['actions'])
+                }
+                
+                # Include reasoning trace if available
+                if self.context.reasoning_trace:
+                    final_result['reasoning_trace'] = self.context.reasoning_trace
+
+                # ENHANCED: Update Smart Agent memory if available
+                {% if memory_config.smart_agent_memory %}
+                if hasattr(self, '_update_conversation_memory'):
+                    response_text = final_result.get('response', str(final_result))
+                    self._update_conversation_memory(user_input, response_text)
+                {% endif %}
+
+                return final_result
+            else:
+                # Fallback for simple implementations
+                return await self._execute_single_action(intent_result)
+                
+        except Exception as e:
+            return {
+                'success': False,
+                'error': str(e),
+                'error_type': type(e).__name__
+            }
+    
+    async def _apply_chain_of_thought(self, query: str, context: Dict[str, Any]) -> Dict[str, Any]:
+        """Apply chain-of-thought reasoning to the query."""
+        if not self.chain_of_thought:
+            return {'success': False, 'error': 'Chain-of-thought not initialized'}
+        
+        # This would integrate with ChainOfThoughtNode
+        # Placeholder implementation
+        return {
+            'success': True,
+            'reasoning': {
+                'steps': [
+                    {'step': 1, 'thought': 'Analyzing the query', 'result': 'Intent identified'},
+                    {'step': 2, 'thought': 'Checking available tools', 'result': 'Matching tools found'}
+                ],
+                'final_answer': 'Query can be processed',
+                'confidence': 0.85
+            }
+        }
+    
+    async def _apply_self_reflection(self, action: Dict[str, Any], result: Dict[str, Any]) -> Dict[str, Any]:
+        """Apply self-reflection to evaluate action results."""
+        if not self.self_reflector:
+            return {'reflected': False}
+        
+        # Check if reflection should be triggered
+        trigger = self.self_reflector.get('trigger', 'on_error')
+        should_reflect = False
+        
+        if trigger == 'always':
+            should_reflect = True
+        elif trigger == 'on_error' and not result.get('success', True):
+            should_reflect = True
+        
+        if not should_reflect:
+            return {'reflected': False}
+        
+        # This would integrate with SelfReflectionNode
+        # Placeholder implementation
+        return {
+            'reflected': True,
+            'insights': ['Action completed but could be optimized'],
+            'recommendations': ['Consider caching for repeated queries'],
+            'confidence': 0.75
+        }
+    
+    def _convert_subtasks_to_actions(self, subtasks: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Convert planner subtasks to executable actions."""
+        actions = []
+        for subtask in subtasks:
+            # Simple conversion - would be more sophisticated in real implementation
+            actions.append({
+                'action': subtask.get('tool', 'unknown'),
+                'parameters': subtask.get('parameters', {}),
+                'description': subtask.get('description', '')
+            })
+        return actions
+    
+    async def _execute_action(self, action: Dict[str, Any]) -> Dict[str, Any]:
+        """Execute a single action with proper error handling and context."""
+        action_name = action.get('action') or action.get('tool')
+        tool = self.get_tool(action_name)
+        
+        if not tool:
+            suggestions = self.get_tool_suggestions(action_name)
+            return {
+                'success': False,
+                'error': f"Unknown action: {action_name}",
+                'suggestions': suggestions
+            }
+        
+        try:
+            # Add context to parameters if the tool supports it
+            params = action.get('parameters', {})
+            if hasattr(tool, 'accepts_context') and tool.accepts_context:
+                params['_context'] = self.context
+            
+            # Execute the tool
+            result = await tool.execute(params) if asyncio.iscoroutinefunction(tool.execute) else tool.execute(params)
+            
+            return {
+                'success': True,
+                'action': action_name,
+                'result': result
+            }
+        except Exception as e:
+            return {
+                'success': False,
+                'action': action_name,
+                'error': str(e),
+                'error_type': type(e).__name__
+            }
+    
+    async def _execute_single_action(self, intent_result: Dict[str, Any]) -> Dict[str, Any]:
+        """Backward compatibility method for single action execution."""
+        return await self._execute_action(intent_result)
+    
+    def reset_context(self):
+        """Reset the action context for a new session."""
+        self.context = ActionContext()
+    
+    def get_context(self) -> ActionContext:
+        """Get the current action context."""
+        return self.context
+    
+    # Enhanced Memory Management Methods
+    
+    async def store_memory(self, data: Dict[str, Any], memory_type: str = "short_term"):
+        """Store data in agent's memory with importance scoring."""
+        if not self.memory_enabled:
+            return {'success': False, 'error': 'Memory not enabled'}
+        
+        # Calculate importance score
+        importance = self._calculate_importance(data)
+        data['importance'] = importance
+        
+        if memory_type == "short_term" and self.short_term_memory:
+            from datetime import datetime
+            memory_item = {
+                'data': data,
+                'timestamp': datetime.utcnow(),
+                'type': data.get('type', 'general'),
+                'importance': importance
+            }
+            
+            self.short_term_memory['items'].append(memory_item)
+            
+            # Check if should be promoted to long-term memory
+            if self.long_term_memory and importance > self.short_term_memory.get('importance_threshold', 0.5):
+                await self._promote_to_long_term(memory_item)
+            
+            return {'success': True, 'stored': True, 'importance': importance}
+        
+        elif memory_type == "long_term" and self.long_term_memory:
+            # This would integrate with LongTermMemoryNode
+            return {'success': True, 'stored': True, 'message': 'Would store in vector DB'}
+        
+        return {'success': False, 'error': f'Memory type {memory_type} not initialized'}
+    
+    def _calculate_importance(self, data: Dict[str, Any]) -> float:
+        """Calculate importance score for memory items."""
+        importance = 0.5  # Base importance
+        
+        # Increase importance for certain types
+        if data.get('type') == 'user_input':
+            importance += 0.1
+        elif data.get('type') == 'action_result':
+            if not data.get('result', {}).get('success', True):
+                importance += 0.3  # Failed actions are important to remember
+            else:
+                importance += 0.1
+        
+        # Increase importance for items with high confidence
+        if data.get('confidence', 0) > 0.8:
+            importance += 0.2
+        
+        return min(importance, 1.0)
+    
+    async def _promote_to_long_term(self, memory_item: Dict[str, Any]):
+        """Promote important short-term memories to long-term storage."""
+        if self.long_term_memory:
+            # This would integrate with LongTermMemoryNode
+            pass
+    
+    async def retrieve_memory(self, query: str = None, memory_type: str = "short_term", limit: int = 10):
+        """Retrieve data from agent's memory with relevance scoring."""
+        if not self.memory_enabled:
+            return {'success': False, 'error': 'Memory not enabled'}
+        
+        if memory_type == "short_term" and self.short_term_memory:
+            items = list(self.short_term_memory['items'])
+            
+            if query:
+                # Score items by relevance
+                scored_items = []
+                for item in items:
+                    score = self._calculate_relevance(query, item)
+                    scored_items.append((score, item))
+                
+                # Sort by relevance and return top items
+                scored_items.sort(key=lambda x: x[0], reverse=True)
+                relevant_items = [item for score, item in scored_items[:limit] if score > 0.3]
+                
+                return {'success': True, 'items': relevant_items}
+            
+            return {'success': True, 'items': items[-limit:]}
+        
+        elif memory_type == "long_term" and self.long_term_memory:
+            # This would integrate with LongTermMemoryNode for vector search
+            return {'success': True, 'items': [], 'message': 'Would search vector DB'}
+        
+        return {'success': False, 'error': f'Memory type {memory_type} not initialized'}
+    
+    def _calculate_relevance(self, query: str, memory_item: Dict[str, Any]) -> float:
+        """Calculate relevance score between query and memory item."""
+        # Simple keyword matching - would use embeddings in real implementation
+        query_lower = query.lower()
+        item_text = json.dumps(memory_item.get('data', {})).lower()
+        
+        # Count matching words
+        query_words = set(query_lower.split())
+        item_words = set(item_text.split())
+        
+        if not query_words:
+            return 0.0
+        
+        intersection = query_words.intersection(item_words)
+        relevance = len(intersection) / len(query_words)
+        
+        # Boost recent items slightly
+        from datetime import datetime, timedelta
+        if isinstance(memory_item.get('timestamp'), datetime):
+            age = datetime.utcnow() - memory_item['timestamp']
+            if age < timedelta(minutes=10):
+                relevance *= 1.2
+        
+        return min(relevance, 1.0)
+    
+    def clear_memory(self, memory_type: str = "short_term"):
+        """Clear agent's memory."""
+        if memory_type == "short_term" and self.short_term_memory:
+            self.short_term_memory['items'].clear()
+            self.short_term_memory['summary'] = ''
+            return {'success': True, 'cleared': True}
+        return {'success': False, 'error': f'Memory type {memory_type} not initialized'}
+    
+    # Enhanced Task Planning Methods
+    
+    async def decompose_task(self, task: str, available_tools: List[str] = None) -> Dict[str, Any]:
+        """Decompose a complex task into subtasks with dependencies."""
+        if not self.planning_enabled:
+            # Simple decomposition without planning system
+            return {
+                'subtasks': [{'id': '1', 'description': task, 'tool': 'unknown'}],
+                'execution_plan': {'total_steps': 1}
+            }
+        
+        # Would integrate with PlanExecutorNode if available
+        available_tools = available_tools or list(self.tools.keys())
+        
+        # Enhanced template-based decomposition
+        subtasks = []
+        task_lower = task.lower()
+        
+        # Analyze task complexity
+        if any(word in task_lower for word in ['and', 'then', 'after', 'before']):
+            # Multi-step task detected
+            steps = self._extract_steps_from_task(task)
+            for i, step in enumerate(steps):
+                subtasks.append({
+                    'id': str(i + 1),
+                    'description': step,
+                    'dependencies': [str(i)] if i > 0 else [],
+                    'tool': self._suggest_tool_for_step(step, available_tools)
+                })
+        elif any(word in task_lower for word in ['create', 'new', 'add']):
+            subtasks = [
+                {'id': '1', 'description': 'Validate input', 'dependencies': [], 'tool': 'validator'},
+                {'id': '2', 'description': 'Check permissions', 'dependencies': ['1'], 'tool': 'auth_checker'},
+                {'id': '3', 'description': f'Execute: {task}', 'dependencies': ['2'], 'tool': 'executor'}
+            ]
+        else:
+            subtasks = [{'id': '1', 'description': task, 'dependencies': [], 'tool': 'executor'}]
+        
+        # Validate plan if enabled
+        if self.planner.get('validation_enabled', True):
+            validation = self._validate_plan(subtasks, available_tools)
+            if not validation['valid']:
+                # Adjust plan based on validation
+                subtasks = self._adjust_plan(subtasks, validation['issues'])
+        
+        return {
+            'subtasks': subtasks,
+            'execution_plan': {
+                'total_steps': len(subtasks),
+                'strategy': self.planner.get('decomposition_strategy', 'template'),
+                'parallel_enabled': self.planner.get('parallel_execution', False),
+                'estimated_time': self._estimate_execution_time(subtasks)
+            }
+        }
+    
+    def _extract_steps_from_task(self, task: str) -> List[str]:
+        """Extract individual steps from a complex task description."""
+        # Simple splitting by conjunctions - would use NLP in real implementation
+        import re
+        steps = re.split(r'\s+(?:and|then|after|before)\s+', task, flags=re.IGNORECASE)
+        return [step.strip() for step in steps if step.strip()]
+    
+    def _suggest_tool_for_step(self, step: str, available_tools: List[str]) -> str:
+        """Suggest the most appropriate tool for a step."""
+        step_lower = step.lower()
+        
+        # Simple keyword matching - would use more sophisticated matching in real implementation
+        for tool in available_tools:
+            if tool.lower() in step_lower or step_lower in tool.lower():
+                return tool
+        
+        # Use fuzzy matching as fallback
+        matches = difflib.get_close_matches(step_lower, available_tools, n=1, cutoff=0.3)
+        return matches[0] if matches else 'unknown'
+    
+    def _validate_plan(self, subtasks: List[Dict[str, Any]], available_tools: List[str]) -> Dict[str, Any]:
+        """Validate the execution plan."""
+        issues = []
+        
+        # Check tool availability
+        for subtask in subtasks:
+            if subtask.get('tool') not in available_tools and subtask.get('tool') != 'unknown':
+                issues.append(f"Tool '{subtask['tool']}' not available for subtask {subtask['id']}")
+        
+        # Check dependency cycles
+        if self._has_dependency_cycle(subtasks):
+            issues.append("Dependency cycle detected in plan")
+        
+        return {
+            'valid': len(issues) == 0,
+            'issues': issues
+        }
+    
+    def _has_dependency_cycle(self, subtasks: List[Dict[str, Any]]) -> bool:
+        """Check if the subtask dependencies form a cycle."""
+        # Build adjacency list
+        graph = {task['id']: task.get('dependencies', []) for task in subtasks}
+        
+        # DFS to detect cycle
+        visited = set()
+        rec_stack = set()
+        
+        def has_cycle(node):
+            visited.add(node)
+            rec_stack.add(node)
+            
+            for neighbor in graph.get(node, []):
+                if neighbor not in visited:
+                    if has_cycle(neighbor):
+                        return True
+                elif neighbor in rec_stack:
+                    return True
+            
+            rec_stack.remove(node)
+            return False
+        
+        for node in graph:
+            if node not in visited:
+                if has_cycle(node):
+                    return True
+        
+        return False
+    
+    def _adjust_plan(self, subtasks: List[Dict[str, Any]], issues: List[str]) -> List[Dict[str, Any]]:
+        """Adjust plan based on validation issues."""
+        # Simple adjustment - would be more sophisticated in real implementation
+        adjusted = subtasks.copy()
+        
+        for issue in issues:
+            if "not available" in issue:
+                # Replace unavailable tools with 'executor'
+                for task in adjusted:
+                    if task.get('tool') not in ['unknown', 'executor']:
+                        task['tool'] = 'executor'
+        
+        return adjusted
+    
+    def _estimate_execution_time(self, subtasks: List[Dict[str, Any]]) -> float:
+        """Estimate total execution time for the plan."""
+        # Simple estimation - 2 seconds per subtask
+        base_time = len(subtasks) * 2.0
+        
+        # Reduce if parallel execution is enabled
+        if self.planner.get('parallel_execution', False):
+            # Find longest dependency chain
+            max_chain = self._find_longest_dependency_chain(subtasks)
+            base_time = max_chain * 2.0
+        
+        return base_time
+    
+    def _find_longest_dependency_chain(self, subtasks: List[Dict[str, Any]]) -> int:
+        """Find the longest dependency chain in the plan."""
+        # Build task map
+        task_map = {task['id']: task for task in subtasks}
+        
+        # Memoization for chain lengths
+        memo = {}
+        
+        def get_chain_length(task_id):
+            if task_id in memo:
+                return memo[task_id]
+            
+            task = task_map.get(task_id)
+            if not task or not task.get('dependencies'):
+                memo[task_id] = 1
+                return 1
+            
+            max_dep_length = 0
+            for dep_id in task['dependencies']:
+                max_dep_length = max(max_dep_length, get_chain_length(dep_id))
+            
+            memo[task_id] = max_dep_length + 1
+            return memo[task_id]
+        
+        # Find maximum chain length
+        max_length = 0
+        for task in subtasks:
+            max_length = max(max_length, get_chain_length(task['id']))
+        
+        return max_length

@@ -1,0 +1,532 @@
+{
+  "id": "c1828f18-1628-4e5d-a48e-8dbf80fc285a",
+  "name": "ManuallyCreatedNotion",
+  "description": "Notion Agent Testing",
+  "nodes": [
+    {
+      "id": "node-0",
+      "type": "http_endpoint",
+      "position": {
+        "x": -80,
+        "y": 370
+      },
+      "data": {
+        "label": "HTTP Endpoint",
+        "config": {
+          "path": "/process",
+          "method": "POST",
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    },
+    {
+      "id": "node-1",
+      "type": "orggpt_adapter",
+      "position": {
+        "x": 200,
+        "y": 320
+      },
+      "data": {
+        "label": "OrgGPT Adapter",
+        "config": {}
+      }
+    },
+    {
+      "id": "node-2",
+      "type": "conversation_context",
+      "position": {
+        "x": 200,
+        "y": 410
+      },
+      "data": {
+        "label": "Conversation Context",
+        "config": {}
+      }
+    },
+    {
+      "id": "node-3",
+      "type": "context_manager",
+      "position": {
+        "x": 480,
+        "y": 360
+      },
+      "data": {
+        "label": "Context Manager",
+        "config": {}
+      }
+    },
+    {
+      "id": "node-4",
+      "type": "llm_intent_processor",
+      "position": {
+        "x": 470,
+        "y": 470
+      },
+      "data": {
+        "label": "LLM Intent Processor",
+        "config": {
+          "llm_provider": "openai",
+          "model": "gpt-3.5-turbo",
+          "temperature": 0.3,
+          "confidence_threshold": 0.8,
+          "available_tools": [],
+          "intent_aliases": {},
+          "enable_fallback_patterns": true,
+          "system_prompt": "You are an advanced Notion AI assistant with memory, planning, and reasoning capabilities. Analyze the user's request considering context, memory, and available knowledge to determine their intent and required approach.\n\nAvailable capabilities:\n- create_pages: Create new pages, databases, or content\n- search_content: Search and retrieve workspace information\n- update_pages: Modify existing content and properties\n- organize_workspace: Structure and optimize workspace\n- analyze_workspace: Provide insights and analytics\n- query_database: Advanced database queries\n- conversation: Handle questions and general interaction\n- plan_execution: Execute multi-step complex plans\n- knowledge_synthesis: Combine information from multiple sources\n- proactive_maintenance: Suggest workspace improvements\n\nConsider:\n1. User's request complexity and if it needs task decomposition\n2. Available context and memory for informed decisions\n3. Whether external knowledge retrieval is needed\n4. If this is part of a larger workflow or standalone task\n5. User's historical patterns and preferences\n\nRespond with JSON format:\n{\n  \"tool_name\": \"selected_tool\",\n  \"confidence\": 0.95,\n  \"parameters\": {relevant_parameters},\n  \"reasoning\": \"step-by-step analysis\",\n  \"complexity\": \"simple|moderate|complex\",\n  \"requires_planning\": true/false,\n  \"requires_knowledge\": true/false\n}"
+        }
+      }
+    },
+    {
+      "id": "node-6",
+      "type": "intent_router",
+      "position": {
+        "x": 830,
+        "y": 840
+      },
+      "data": {
+        "label": "Intent Router",
+        "config": {
+          "routing_mode": "direct_tool",
+          "routing_template": "none",
+          "routes": {}
+        }
+      }
+    },
+    {
+      "id": "node-7",
+      "type": "memory_manager",
+      "position": {
+        "x": 480,
+        "y": 260
+      },
+      "data": {
+        "label": "Memory Manager",
+        "config": {}
+      }
+    },
+    {
+      "id": "node-8",
+      "type": "plan_executor",
+      "position": {
+        "x": 830,
+        "y": 740
+      },
+      "data": {
+        "label": "Plan Executor",
+        "config": {}
+      }
+    },
+    {
+      "id": "node-9",
+      "type": "task_decomposer",
+      "position": {
+        "x": 830,
+        "y": 640
+      },
+      "data": {
+        "label": "Task Decomposer",
+        "config": {}
+      }
+    },
+    {
+      "id": "node-10",
+      "type": "chain_of_thought",
+      "position": {
+        "x": 830,
+        "y": 520
+      },
+      "data": {
+        "label": "Chain of Thought",
+        "config": {}
+      }
+    },
+    {
+      "id": "node-11",
+      "type": "rag_retriever",
+      "position": {
+        "x": 750,
+        "y": 330
+      },
+      "data": {
+        "label": "RAG Retriever",
+        "config": {
+          "vector_store": "faiss",
+          "embedding_model": "sentence-transformers",
+          "model_name": "multi-qa-mpnet-base-dot-v1",
+          "chunk_size": 250,
+          "chunk_overlap": 50,
+          "chunking_strategy": "recursive",
+          "top_k": 5,
+          "similarity_threshold": 0.3,
+          "rerank": false,
+          "hybrid_search": false,
+          "max_tokens_per_chunk": 512,
+          "preserve_metadata": true
+        }
+      }
+    },
+    {
+      "id": "node-12",
+      "type": "short_term_memory",
+      "position": {
+        "x": 750,
+        "y": 220
+      },
+      "data": {
+        "label": "Short-Term Memory",
+        "config": {}
+      }
+    },
+    {
+      "id": "node-13",
+      "type": "long_term_memory",
+      "position": {
+        "x": 1780,
+        "y": 260
+      },
+      "data": {
+        "label": "Long-Term Memory",
+        "config": {}
+      }
+    },
+    {
+      "id": "node-14",
+      "type": "llm_intent_processor",
+      "position": {
+        "x": 1140,
+        "y": 600
+      },
+      "data": {
+        "label": "conversation",
+        "config": {
+          "llm_provider": "openai",
+          "model": "gpt-3.5-turbo",
+          "temperature": 0.7,
+          "confidence_threshold": 0.8,
+          "available_tools": [],
+          "intent_aliases": {},
+          "enable_fallback_patterns": true,
+          "system_prompt": "You are an advanced autonomous Notion AI assistant with memory, planning, and reasoning capabilities. Handle conversational interactions warmly while showcasing your intelligent capabilities.\n\nFor greetings: Welcome users and mention your advanced capabilities including memory of past interactions, intelligent planning, and proactive assistance.\n\nFor capability questions: Explain your autonomous features:\n- Persistent memory of interactions and preferences\n- Multi-step reasoning and planning\n- Proactive suggestions and maintenance\n- Knowledge integration from multiple sources\n- Complex task decomposition and execution\n\nAlways respond in JSON format with these exact fields: response, success, agent_id, tool_used, confidence, reasoning, suggested_actions."
+        }
+      }
+    },
+    {
+      "id": "node-15",
+      "type": "notion_integration",
+      "position": {
+        "x": 1140,
+        "y": 520
+      },
+      "data": {
+        "label": "update_pages",
+        "config": {
+          "operation": "update_pages",
+          "retry_attempts": 3,
+          "timeout_seconds": 30,
+          "integration_config_name": "Notion1"
+        }
+      }
+    },
+    {
+      "id": "node-16",
+      "type": "notion_integration",
+      "position": {
+        "x": 1140,
+        "y": 390
+      },
+      "data": {
+        "label": "create_pages",
+        "config": {
+          "operation": "create_pages",
+          "retry_attempts": 3,
+          "timeout_seconds": 30,
+          "integration_config_name": "Notion1"
+        }
+      }
+    },
+    {
+      "id": "node-17",
+      "type": "response_formatter",
+      "position": {
+        "x": 1520,
+        "y": 640
+      },
+      "data": {
+        "label": "Response Formatter",
+        "config": {}
+      }
+    },
+    {
+      "id": "node-18",
+      "type": "error_context",
+      "position": {
+        "x": 1470,
+        "y": 340
+      },
+      "data": {
+        "label": "Error Context",
+        "config": {}
+      }
+    },
+    {
+      "id": "node-20",
+      "type": "llm_intent_processor",
+      "position": {
+        "x": 1450,
+        "y": 440
+      },
+      "data": {
+        "label": "LLM Intent Processor For Response Generator",
+        "config": {
+          "llm_provider": "openai",
+          "model": "gpt-3.5-turbo",
+          "temperature": 0.7,
+          "confidence_threshold": 0.7,
+          "available_tools": [],
+          "intent_aliases": {},
+          "enable_fallback_patterns": true,
+          "system_prompt": "You are a helpful AI assistant. Generate natural, intelligent responses that are:\n\n1. CONCISE - Keep responses brief and to the point\n2. RELEVANT - Only include information necessary for the user\n3. CLEAR - Acknowledge what was accomplished without technical details\n4. ACTIONABLE - Mention next steps only if directly relevant\n\nFor successful operations:\n- Confirm what was created/completed\n- Include the name/title if provided\n- Keep it simple and friendly\n\nFor errors or Issues:\n- Explain the issue clearly\n- Suggest a simple solution if possible\n- Provide practical solutions\n\nAvoid:\n- Technical IDs or internal details\n- Unnecessary explanations\n- Verbose descriptions\n- Advanced capabilities mentions\n- Technical jargon and unnecessary details\n\nRespond conversationally and concisely."
+        }
+      }
+    },
+    {
+      "id": "node-22",
+      "type": "database",
+      "position": {
+        "x": 1860,
+        "y": 640
+      },
+      "data": {
+        "label": "Database Conversations Storage",
+        "config": {
+          "query": "INSERT INTO conversations (\n            session_id,\n            user_message,\n            assistant_response,\n            metadata,\n            timestamp,\n            importance\n        ) VALUES (\n            '{{session_id}}',\n            '{{user_message}}',\n            '{{assistant_response}}',\n            '{{metadata}}',\n            CURRENT_TIMESTAMP,\n            {{importance}}\n        )"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-node-0-node-1-request-request-0",
+      "source": "node-0",
+      "target": "node-1",
+      "sourceHandle": "request",
+      "targetHandle": "request"
+    },
+    {
+      "id": "edge-node-0-node-2-request-session_data-1",
+      "source": "node-0",
+      "target": "node-2",
+      "sourceHandle": "request",
+      "targetHandle": "session_data"
+    },
+    {
+      "id": "edge-node-1-node-2-message-user_input-2",
+      "source": "node-1",
+      "target": "node-2",
+      "sourceHandle": "message",
+      "targetHandle": "user_input"
+    },
+    {
+      "id": "edge-node-2-node-3-context-action_result-4",
+      "source": "node-2",
+      "target": "node-3",
+      "sourceHandle": "context",
+      "targetHandle": "action_result"
+    },
+    {
+      "id": "edge-node-2-node-4-user_input_passthrough-user_input-5",
+      "source": "node-2",
+      "target": "node-4",
+      "sourceHandle": "user_input_passthrough",
+      "targetHandle": "user_input"
+    },
+    {
+      "id": "edge-node-3-node-7-updated_context-content-6",
+      "source": "node-3",
+      "target": "node-7",
+      "sourceHandle": "updated_context",
+      "targetHandle": "content"
+    },
+    {
+      "id": "edge-node-4-node-6-intent-intent-8",
+      "source": "node-4",
+      "target": "node-6",
+      "sourceHandle": "intent",
+      "targetHandle": "intent"
+    },
+    {
+      "id": "edge-node-8-node-6-execution_result-intent-9",
+      "source": "node-8",
+      "target": "node-6",
+      "sourceHandle": "execution_result",
+      "targetHandle": "intent"
+    },
+    {
+      "id": "edge-node-9-node-8-subtasks-execution_plan-10",
+      "source": "node-9",
+      "target": "node-8",
+      "sourceHandle": "subtasks",
+      "targetHandle": "execution_plan"
+    },
+    {
+      "id": "edge-node-10-node-9-final_answer-task-11",
+      "source": "node-10",
+      "target": "node-9",
+      "sourceHandle": "final_answer",
+      "targetHandle": "task"
+    },
+    {
+      "id": "edge-node-4-node-10-intent-query-12",
+      "source": "node-4",
+      "target": "node-10",
+      "sourceHandle": "intent",
+      "targetHandle": "query"
+    },
+    {
+      "id": "edge-node-3-node-11-extracted_data-query-13",
+      "source": "node-3",
+      "target": "node-11",
+      "sourceHandle": "extracted_data",
+      "targetHandle": "query"
+    },
+    {
+      "id": "edge-node-12-node-10-context-context-16",
+      "source": "node-12",
+      "target": "node-10",
+      "sourceHandle": "context",
+      "targetHandle": "context"
+    },
+    {
+      "id": "edge-node-7-node-13-consolidated_memories-content-18",
+      "source": "node-7",
+      "target": "node-13",
+      "sourceHandle": "consolidated_memories",
+      "targetHandle": "content"
+    },
+    {
+      "id": "edge-node-7-node-12-result-data-21",
+      "source": "node-7",
+      "target": "node-12",
+      "sourceHandle": "result",
+      "targetHandle": "data"
+    },
+    {
+      "id": "edge-node-6-node-14-routed_actions-context-22",
+      "source": "node-6",
+      "target": "node-14",
+      "sourceHandle": "routed_actions",
+      "targetHandle": "context"
+    },
+    {
+      "id": "edge-node-2-node-14-user_input_passthrough-user_input-23",
+      "source": "node-2",
+      "target": "node-14",
+      "sourceHandle": "user_input_passthrough",
+      "targetHandle": "user_input"
+    },
+    {
+      "id": "edge-node-6-node-15-routed_actions-trigger-24",
+      "source": "node-6",
+      "target": "node-15",
+      "sourceHandle": "routed_actions",
+      "targetHandle": "trigger"
+    },
+    {
+      "id": "edge-node-6-node-16-routed_actions-trigger-25",
+      "source": "node-6",
+      "target": "node-16",
+      "sourceHandle": "routed_actions",
+      "targetHandle": "trigger"
+    },
+    {
+      "id": "edge-node-14-node-17-response-tool_result-26",
+      "source": "node-14",
+      "target": "node-17",
+      "sourceHandle": "response",
+      "targetHandle": "tool_result"
+    },
+    {
+      "id": "edge-node-16-node-18-result-error-27",
+      "source": "node-16",
+      "target": "node-18",
+      "sourceHandle": "result",
+      "targetHandle": "error"
+    },
+    {
+      "id": "edge-node-15-node-18-result-error-28",
+      "source": "node-15",
+      "target": "node-18",
+      "sourceHandle": "result",
+      "targetHandle": "error"
+    },
+    {
+      "id": "edge-node-16-node-18-error-original_input-29",
+      "source": "node-16",
+      "target": "node-18",
+      "sourceHandle": "error",
+      "targetHandle": "original_input"
+    },
+    {
+      "id": "edge-node-15-node-18-error-original_input-30",
+      "source": "node-15",
+      "target": "node-18",
+      "sourceHandle": "error",
+      "targetHandle": "original_input"
+    },
+    {
+      "id": "edge-node-11-node-10-context-constraints-32",
+      "source": "node-11",
+      "target": "node-10",
+      "sourceHandle": "context",
+      "targetHandle": "constraints"
+    },
+    {
+      "id": "edge-node-2-node-20-context-context-35",
+      "source": "node-2",
+      "target": "node-20",
+      "sourceHandle": "context",
+      "targetHandle": "context"
+    },
+    {
+      "id": "edge-node-20-node-17-response-tool_result-37",
+      "source": "node-20",
+      "target": "node-17",
+      "sourceHandle": "response",
+      "targetHandle": "tool_result"
+    },
+    {
+      "id": "edge-node-17-node-22-formatted_response-data-40",
+      "source": "node-17",
+      "target": "node-22",
+      "sourceHandle": "formatted_response",
+      "targetHandle": "data"
+    },
+    {
+      "id": "edge-node-11-node-20-results-context-44",
+      "source": "node-11",
+      "target": "node-20",
+      "sourceHandle": "results",
+      "targetHandle": "context"
+    },
+    {
+      "id": "edge-node-18-node-20-enriched_error-user_input-45",
+      "source": "node-18",
+      "target": "node-20",
+      "sourceHandle": "enriched_error",
+      "targetHandle": "user_input"
+    },
+    {
+      "id": "edge-node-17-node-13-formatted_response-content-46",
+      "source": "node-17",
+      "target": "node-13",
+      "sourceHandle": "formatted_response",
+      "targetHandle": "content"
+    }
+  ],
+  "variables": {},
+  "config": {},
+  "created_at": "2025-09-05T09:02:45.320235",
+  "updated_at": "2025-09-05T09:02:45.320240"
+}

@@ -1,0 +1,18 @@
+{
+  "node_configuration": {
+    "db_type": "sqlite",
+    "connection_string": "storage/conversations.db",
+    "operation": "insert",
+    "query": "INSERT INTO conversations (\n            session_id,\n            user_message,\n            assistant_response,\n            timestamp\n        ) VALUES (\n            '{{session_id}}',\n            '{{user_message}}',\n            '{{assistant_response}}',\n            CURRENT_TIMESTAMP\n        )",
+    "data_mapping": {
+      "session_id": "{{session_id}}",
+      "user_message": "{{user_message}}",
+      "assistant_response": "{{assistant_response}}"
+    },
+    "description": "Store conversations using minimal schema"
+  },
+  "usage_example": {
+    "description": "Copy this configuration to your database node",
+    "workflow_integration": "Connect response_formatter \u2192 database_node"
+  }
+}

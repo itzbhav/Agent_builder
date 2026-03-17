@@ -1,0 +1,331 @@
+{
+  "enhanced_database_node_examples": {
+    "description": "Examples of the enhanced database node with DatabaseConfiguration integration",
+    "version": "2.0",
+    
+    "conversation_storage_example": {
+      "name": "Store User Conversations",
+      "description": "Store user-agent conversations with automatic schema creation",
+      "node_config": {
+        "id": "conversation_db",
+        "type": "database",
+        "config": {
+          "provider": "sqlite_conversations",
+          "operation": "store_conversation",
+          "auto_create_table": true,
+          "data_mapping": {
+            "session_id": "{{session_id}}",
+            "user_message": "{{user_message}}",
+            "assistant_response": "{{assistant_response}}",
+            "metadata": "{{conversation_metadata}}",
+            "importance": "{{importance_score}}"
+          },
+          "connection_test": true
+        }
+      },
+      "input_example": {
+        "data": {
+          "session_id": "session-abc123",
+          "user_message": "How do I create a database table?",
+          "assistant_response": "To create a database table, you can use the CREATE TABLE SQL command...",
+          "conversation_metadata": "{\"tool_used\": \"sql_help\", \"confidence\": 0.95, \"response_time\": 1.2}",
+          "importance_score": 0.8
+        },
+        "session_context": {
+          "user_id": "user-456",
+          "agent_id": "sql-assistant"
+        }
+      },
+      "expected_output": {
+        "success": true,
+        "result": {
+          "id": 123,
+          "rows_affected": 1,
+          "operation": "store_conversation"
+        },
+        "error": null
+      }
+    },
+    
+    "analytics_storage_example": {
+      "name": "Store Performance Analytics",
+      "description": "Store agent performance and usage analytics",
+      "node_config": {
+        "id": "analytics_db",
+        "type": "database",
+        "config": {
+          "provider": "postgresql_analytics",
+          "operation": "store_analytics",
+          "auto_create_table": true,
+          "connection_test": true
+        }
+      },
+      "input_example": {
+        "data": {
+          "session_id": "session-abc123",
+          "tool_used": "database_query",
+          "execution_time": 0.342,
+          "tokens_used": 150,
+          "cost": 0.0023,
+          "success": true,
+          "error_message": null
+        }
+      },
+      "expected_output": {
+        "success": true,
+        "result": {
+          "id": 456,
+          "rows_affected": 1,
+          "operation": "store_analytics"
+        },
+        "error": null
+      }
+    },
+    
+    "custom_query_example": {
+      "name": "Execute Custom SQL Query",
+      "description": "Execute custom SQL with parameter substitution",
+      "node_config": {
+        "id": "custom_query_db",
+        "type": "database",
+        "config": {
+          "provider": "sqlite_reports",
+          "operation": "custom_query",
+          "query": "SELECT COUNT(*) as conversation_count, AVG(importance) as avg_importance FROM conversations WHERE session_id = '{{session_id}}' AND DATE(timestamp) = '{{query_date}}'",
+          "connection_test": true
+        }
+      },
+      "input_example": {
+        "data": {
+          "session_id": "session-abc123",
+          "query_date": "2025-08-11"
+        }
+      },
+      "expected_output": {
+        "success": true,
+        "result": {
+          "data": [
+            {
+              "conversation_count": 5,
+              "avg_importance": 0.75
+            }
+          ],
+          "rows_returned": 1,
+          "operation": "SELECT"
+        },
+        "error": null
+      }
+    },
+    
+    "multi_provider_example": {
+      "name": "Multi-Provider Setup",
+      "description": "Using different database providers for different purposes",
+      "providers_config": {
+        "sqlite_development": {
+          "provider": "sqlite",
+          "enabled": true,
+          "file_path": "storage/dev_conversations.db",
+          "schema_type": "standard"
+        },
+        "postgresql_production": {
+          "provider": "postgresql",
+          "enabled": true,
+          "host": "db.example.com",
+          "port": 5432,
+          "database": "agentbuilder",
+          "username": "agent_user",
+          "password": "secure_password",
+          "schema_type": "advanced",
+          "ssl": true
+        },
+        "mysql_analytics": {
+          "provider": "mysql",
+          "enabled": true,
+          "host": "analytics.example.com",
+          "port": 3306,
+          "database": "agent_analytics",
+          "username": "analytics_user",
+          "password": "analytics_password",
+          "schema_type": "standard"
+        }
+      },
+      "workflow_nodes": [
+        {
+          "id": "dev_storage",
+          "type": "database",
+          "config": {
+            "provider": "sqlite_development",
+            "operation": "store_conversation"
+          }
+        },
+        {
+          "id": "production_storage",
+          "type": "database",
+          "config": {
+            "provider": "postgresql_production",
+            "operation": "store_conversation"
+          }
+        },
+        {
+          "id": "analytics_storage",
+          "type": "database",
+          "config": {
+            "provider": "mysql_analytics",
+            "operation": "store_analytics"
+          }
+        }
+      ]
+    },
+    
+    "schema_evolution_example": {
+      "name": "Schema Evolution Support",
+      "description": "How to handle schema changes and migrations",
+      "schemas": {
+        "minimal": {
+          "description": "Basic conversation storage",
+          "tables": ["conversations"],
+          "fields": ["id", "session_id", "user_message", "assistant_response", "timestamp"]
+        },
+        "standard": {
+          "description": "Full metadata support",
+          "tables": ["conversations", "sessions", "analytics"],
+          "fields": ["id", "session_id", "user_message", "assistant_response", "metadata", "timestamp", "embedding_id", "importance"]
+        },
+        "advanced": {
+          "description": "Complete feature set",
+          "tables": ["conversations", "sessions", "analytics", "embeddings", "performance_metrics"],
+          "fields": ["id", "session_id", "user_message", "assistant_response", "metadata", "timestamp", "embedding_id", "importance", "tool_confidence", "response_quality", "user_feedback"]
+        }
+      }
+    },
+    
+    "error_handling_example": {
+      "name": "Error Handling and Recovery",
+      "description": "How the enhanced database node handles various error scenarios",
+      "error_scenarios": [
+        {
+          "scenario": "Provider Not Found",
+          "config": {
+            "provider": "nonexistent_provider"
+          },
+          "expected_error": {
+            "success": false,
+            "error": {
+              "message": "Database provider 'nonexistent_provider' not found or not enabled",
+              "node_id": "database_node"
+            }
+          }
+        },
+        {
+          "scenario": "Connection Test Failure",
+          "config": {
+            "provider": "broken_connection",
+            "connection_test": true
+          },
+          "expected_error": {
+            "success": false,
+            "error": {
+              "message": "Database connection test failed for provider 'broken_connection'",
+              "node_id": "database_node"
+            }
+          }
+        },
+        {
+          "scenario": "SQL Syntax Error",
+          "config": {
+            "provider": "sqlite_test",
+            "operation": "custom_query",
+            "query": "INVALID SQL SYNTAX"
+          },
+          "expected_error": {
+            "success": false,
+            "error": {
+              "message": "SQLite query failed: near \"INVALID\": syntax error",
+              "node_id": "database_node"
+            }
+          }
+        }
+      ]
+    }
+  },
+  
+  "integration_patterns": {
+    "workflow_integration": {
+      "description": "Common patterns for integrating database nodes in workflows",
+      "patterns": [
+        {
+          "name": "Conversation Flow",
+          "description": "Store every user-agent interaction",
+          "flow": [
+            "user_input → conversation_context → llm_processing → response_formatter → database_storage"
+          ]
+        },
+        {
+          "name": "Analytics Flow", 
+          "description": "Track performance metrics and usage",
+          "flow": [
+            "workflow_execution → performance_monitor → database_analytics"
+          ]
+        },
+        {
+          "name": "Memory Flow",
+          "description": "Store and retrieve conversation history",
+          "flow": [
+            "user_input → memory_retrieval → context_enhancement → llm_processing → response_formatter → database_storage → memory_update"
+          ]
+        }
+      ]
+    },
+    
+    "best_practices": {
+      "database_selection": {
+        "development": "Use SQLite for simplicity and zero configuration",
+        "testing": "Use SQLite with in-memory databases for speed",
+        "production": "Use PostgreSQL or MySQL for scalability and concurrent access",
+        "analytics": "Consider specialized time-series databases for high-volume metrics"
+      },
+      "schema_design": {
+        "start_minimal": "Begin with minimal schema and evolve as needed",
+        "index_strategy": "Create indices on frequently queried columns (session_id, timestamp)",
+        "data_retention": "Implement data retention policies for long-running systems",
+        "backup_strategy": "Regular backups especially for critical conversation data"
+      },
+      "security": {
+        "connection_strings": "Store credentials securely, not in workflow files",
+        "input_validation": "Always validate and sanitize input data",
+        "access_control": "Use database-level access controls and dedicated users",
+        "audit_logging": "Enable audit logging for sensitive operations"
+      }
+    }
+  },
+  
+  "migration_guide": {
+    "from_legacy_database_node": {
+      "description": "How to migrate from the old database node to the enhanced version",
+      "steps": [
+        "1. Configure database providers using DatabaseConfiguration component",
+        "2. Update node configuration to use provider instead of direct connection strings",
+        "3. Update data mapping to use new {{variable}} syntax",
+        "4. Test connection using the built-in connection testing",
+        "5. Enable auto-create table feature for automatic schema management",
+        "6. Update workflow connections to use new input/output structure"
+      ],
+      "legacy_config": {
+        "db_type": "sqlite",
+        "connection_string": "storage/conversations.db",
+        "operation": "insert",
+        "query": "INSERT INTO conversations (session_id, user_message, assistant_response) VALUES (?, ?, ?)"
+      },
+      "new_config": {
+        "provider": "sqlite_conversations",
+        "operation": "store_conversation", 
+        "auto_create_table": true,
+        "data_mapping": {
+          "session_id": "{{session_id}}",
+          "user_message": "{{user_message}}",
+          "assistant_response": "{{assistant_response}}"
+        }
+      }
+    }
+  }
+}

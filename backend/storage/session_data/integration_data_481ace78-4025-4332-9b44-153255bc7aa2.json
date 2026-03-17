@@ -1,0 +1,15 @@
+[
+  {
+    "error": {
+      "success": false,
+      "error": "Required parameter order_id not provided for get_orders",
+      "operation": "get_orders",
+      "required_parameters": [
+        "order_id"
+      ]
+    },
+    "status": "error",
+    "execution_time": "2025-09-15T13:14:56.820177",
+    "stored_at": "2025-09-15T13:14:56.822598"
+  }
+]

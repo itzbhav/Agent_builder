@@ -1,0 +1,105 @@
+{
+  "id": "test-basic-integration-flow",
+  "name": "Basic Integration Test Flow",
+  "description": "Test basic integration nodes with proper data flow",
+  "nodes": [
+    {
+      "id": "http_start",
+      "type": "http_endpoint",
+      "position": {
+        "x": 100,
+        "y": 200
+      },
+      "data": {
+        "label": "Start Endpoint",
+        "config": {
+          "path": "/test-integration",
+          "method": "POST",
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    },
+    {
+      "id": "notion_query",
+      "type": "notion_integration",
+      "position": {
+        "x": 400,
+        "y": 200
+      },
+      "data": {
+        "label": "Query Notion Database",
+        "config": {
+          "operation": "query_database",
+          "api_token": "{{NOTION_TOKEN}}",
+          "database_id": "{{NOTION_DB_ID}}",
+          "page_size": 10
+        }
+      }
+    },
+    {
+      "id": "format_response",
+      "type": "response_formatter",
+      "position": {
+        "x": 700,
+        "y": 200
+      },
+      "data": {
+        "label": "Format Result",
+        "config": {
+          "format": "json",
+          "template": "standard",
+          "status_code": 200
+        }
+      }
+    },
+    {
+      "id": "final_response",
+      "type": "response",
+      "position": {
+        "x": 1000,
+        "y": 200
+      },
+      "data": {
+        "label": "Final Response",
+        "config": {
+          "format": "json",
+          "status_code": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "http_start",
+      "target": "notion_query",
+      "sourceHandle": "request",
+      "targetHandle": "trigger"
+    },
+    {
+      "id": "e2",
+      "source": "notion_query",
+      "target": "format_response",
+      "sourceHandle": "result",
+      "targetHandle": "tool_result"
+    },
+    {
+      "id": "e3",
+      "source": "format_response",
+      "target": "final_response",
+      "sourceHandle": "formatted_response",
+      "targetHandle": "data"
+    }
+  ],
+  "variables": {
+    "NOTION_TOKEN": "test_token",
+    "NOTION_DB_ID": "test_database_id"
+  },
+  "created_at": "2025-08-05T12:00:00",
+  "updated_at": "2025-08-05T12:00:00"
+}

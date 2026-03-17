@@ -1,0 +1,373 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+/* React Flow styles */
+@import 'reactflow/dist/style.css';
+
+/* Google Fonts - Inter for clean UI text */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* CSS Custom Properties for Theme System */
+:root {
+  /* Light Mode Colors */
+  --color-background: 255 255 255;
+  --color-background-secondary: 248 250 252;
+  --color-background-tertiary: 241 245 249;
+  --color-background-elevated: 255 255 255;
+  
+  --color-foreground: 15 23 42;
+  --color-foreground-secondary: 51 65 85;
+  --color-foreground-tertiary: 100 116 139;
+  --color-foreground-muted: 148 163 184;
+  
+  --color-border: 226 232 240;
+  --color-border-secondary: 241 245 249;
+  --color-border-focus: 156 92 255;
+  
+  /* Node Category Colors - Light Mode */
+  --color-node-trigger: 34 197 94;
+  --color-node-action: 59 130 246;
+  --color-node-logic: 139 92 246;
+  --color-node-transform: 245 158 11;
+  --color-node-integration: 239 68 68;
+  --color-node-output: 107 114 128;
+  --color-node-agent-core: 99 102 241;
+  
+  /* Brand Colors */
+  --color-brand-50: 248 247 255;
+  --color-brand-100: 240 237 255;
+  --color-brand-200: 228 221 255;
+  --color-brand-300: 209 193 255;
+  --color-brand-400: 182 146 255;
+  --color-brand-500: 156 92 255;
+  --color-brand-600: 139 53 255;
+  --color-brand-700: 124 31 255;
+  --color-brand-800: 107 15 184;
+  --color-brand-900: 90 13 150;
+}
+
+/* Dark Mode Colors */
+.dark {
+  --color-background: 15 23 42;
+  --color-background-secondary: 30 41 59;
+  --color-background-tertiary: 51 65 85;
+  --color-background-elevated: 30 41 59;
+  
+  --color-foreground: 248 250 252;
+  --color-foreground-secondary: 226 232 240;
+  --color-foreground-tertiary: 203 213 225;
+  --color-foreground-muted: 148 163 184;
+  
+  --color-border: 51 65 85;
+  --color-border-secondary: 71 85 105;
+  --color-border-focus: 156 92 255;
+  
+  /* Node Category Colors - Dark Mode (slightly muted) */
+  --color-node-trigger: 52 211 153;
+  --color-node-action: 96 165 250;
+  --color-node-logic: 167 139 250;
+  --color-node-transform: 251 191 36;
+  --color-node-integration: 248 113 113;
+  --color-node-output: 156 163 175;
+  --color-node-agent-core: 129 140 248;
+}
+
+/* Base Styles */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  background-color: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+code, pre, .font-mono {
+  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  font-feature-settings: 'liga' 1, 'calt' 1;
+}
+
+/* Enhanced React Flow Customizations */
+.react-flow__node-custom {
+  font-size: 13px;
+  font-weight: 500;
+  width: auto;
+  min-width: 180px;
+  background: rgb(var(--color-background-elevated));
+  border: 1px solid rgb(var(--color-border));
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
+}
+
+.react-flow__node-custom:hover {
+  border-color: rgb(var(--color-border-focus));
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.06);
+  transform: translateY(-1px);
+}
+
+.react-flow__node-custom.selected {
+  border-color: rgb(var(--color-border-focus));
+  box-shadow: 0 0 0 3px rgba(156, 92, 255, 0.15), 0 6px 20px rgba(0, 0, 0, 0.12);
+  transform: translateY(-1px);
+}
+
+/* Modern Node Handles */
+.react-flow__handle {
+  width: 10px;
+  height: 10px;
+  background-color: rgb(var(--color-background));
+  border: 2px solid rgb(var(--color-border-focus));
+  border-radius: 50%;
+  transition: all 0.2s ease;
+}
+
+.react-flow__handle:hover {
+  transform: scale(1.2);
+  background-color: rgb(var(--color-brand-500));
+  border-color: rgb(var(--color-brand-600));
+}
+
+.react-flow__handle-connecting {
+  background-color: rgb(var(--color-brand-500));
+  border-color: rgb(var(--color-brand-600));
+  transform: scale(1.3);
+}
+
+/* Modern Edge Styling */
+.react-flow__edge-path {
+  stroke: rgb(var(--color-border));
+  stroke-width: 2;
+  transition: all 0.2s ease;
+}
+
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke: rgb(var(--color-brand-500));
+  stroke-width: 3;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: rgb(var(--color-brand-600));
+  stroke-width: 3;
+}
+
+/* Connection Line */
+.react-flow__connectionline {
+  stroke: rgb(var(--color-brand-500));
+  stroke-width: 2;
+  stroke-dasharray: 8, 4;
+}
+
+/* Modern Control Buttons */
+.react-flow__controls button {
+  background: rgb(var(--color-background-elevated));
+  border: 1px solid rgb(var(--color-border));
+  color: rgb(var(--color-foreground-secondary));
+  font-size: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.react-flow__controls button:hover {
+  background: rgb(var(--color-background-secondary));
+  border-color: rgb(var(--color-border-focus));
+  color: rgb(var(--color-foreground));
+  transform: scale(1.05);
+}
+
+/* Modern Minimap */
+.react-flow__minimap {
+  background: rgb(var(--color-background-secondary));
+  border: 1px solid rgb(var(--color-border));
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Enhanced Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgb(var(--color-background-secondary));
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-foreground-muted));
+  border-radius: 3px;
+  transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--color-foreground-tertiary));
+}
+
+/* Focus Styles */
+.focus-ring {
+  @apply focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500;
+}
+
+/* Animation Classes */
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.4s ease-out;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.2s ease-out;
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.3s ease-out;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Layout Helpers */
+.glass-effect {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.dark .glass-effect {
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(51, 65, 85, 0.5);
+}
+
+/* Selection Styles */
+::selection {
+  background: rgba(156, 92, 255, 0.2);
+  color: inherit;
+}
+
+/* Improved Button Styles */
+.btn-primary {
+  @apply bg-brand-600 text-white border border-brand-600 hover:bg-brand-700 hover:border-brand-700 focus:ring-brand-500/20;
+}
+
+.btn-secondary {
+  @apply bg-background-elevated text-foreground-secondary border border-border hover:bg-background-secondary hover:border-border-focus focus:ring-brand-500/20;
+}
+
+/* Modern Form Elements */
+.form-input {
+  @apply bg-background-elevated border border-border text-foreground placeholder:text-foreground-muted focus:border-brand-500 focus:ring-brand-500/20;
+}
+
+/* Custom Properties for Node Categories */
+.node-trigger { background: linear-gradient(135deg, rgb(var(--color-node-trigger) / 0.1) 0%, rgb(var(--color-node-trigger) / 0.05) 100%); }
+.node-action { background: linear-gradient(135deg, rgb(var(--color-node-action) / 0.1) 0%, rgb(var(--color-node-action) / 0.05) 100%); }
+.node-logic { background: linear-gradient(135deg, rgb(var(--color-node-logic) / 0.1) 0%, rgb(var(--color-node-logic) / 0.05) 100%); }
+.node-transform { background: linear-gradient(135deg, rgb(var(--color-node-transform) / 0.1) 0%, rgb(var(--color-node-transform) / 0.05) 100%); }
+.node-integration { background: linear-gradient(135deg, rgb(var(--color-node-integration) / 0.1) 0%, rgb(var(--color-node-integration) / 0.05) 100%); }
+.node-output { background: linear-gradient(135deg, rgb(var(--color-node-output) / 0.1) 0%, rgb(var(--color-node-output) / 0.05) 100%); }
+.node-agent_core { background: linear-gradient(135deg, rgb(var(--color-node-agent-core) / 0.1) 0%, rgb(var(--color-node-agent-core) / 0.05) 100%); }
+
+/* React Flow Controls Overrides */
+.react-flow-controls-modern {
+  @apply bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm;
+}
+
+.react-flow-controls-modern button {
+  @apply hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300;
+}
+
+.react-flow-controls-modern button svg {
+  @apply w-4 h-4;
+}
+
+/* React Flow Minimap Overrides */
+.react-flow-minimap-modern {
+  @apply rounded-lg shadow-sm;
+}
+
+/* React Flow Edge Animations */
+.react-flow__edge-path {
+  @apply transition-all duration-200;
+}
+
+.react-flow__edge:hover .react-flow__edge-path {
+  @apply stroke-brand-500 dark:stroke-brand-400;
+  stroke-width: 3;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  @apply stroke-brand-600 dark:stroke-brand-500;
+  stroke-width: 3;
+}
+
+/* Validation Edge Animation */
+@keyframes dash {
+  from {
+    stroke-dashoffset: 12;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Connection line */
+.react-flow__connection {
+  @apply opacity-60;
+}
+
+.react-flow__connection-path {
+  @apply stroke-gray-400 dark:stroke-gray-500;
+}
